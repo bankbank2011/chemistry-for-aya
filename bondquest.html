@@ -1,0 +1,699 @@
+<title>ลุยพันธะเคมี</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Prompt:wght@500;600;700&family=Sarabun:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky tab bar over one centered column. Home pairs an H2 energy-curve explorer with a grid of game tiles. */
+:root{
+  --bg:#EFF3F1; --surface:#FFFFFF; --ink:#12302C; --muted:#566D69; --line:#CBD8D4;
+  --accent:#0E7F73; --accent-ink:#FFFFFF; --tint:#DCEBE7;
+  --warm:#9A6400; --warm-tint:#F8EBCB;
+  --good:#1B8A4F; --good-tint:#DDF2E5; --bad:#C23B32; --bad-tint:#F8E0DD;
+  --f-d:"Prompt","Thonburi","Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif;
+  --f-b:"Sarabun","Thonburi","Sukhumvit Set","Noto Sans Thai",system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --bg:#0B1514; --surface:#13231F; --ink:#E2EFEC; --muted:#8FA9A4; --line:#27403B;
+    --accent:#45C8B4; --accent-ink:#04201C; --tint:#1A3530;
+    --warm:#F0B72F; --warm-tint:#3A2E10;
+    --good:#43C47F; --good-tint:#133A26; --bad:#F0716A; --bad-tint:#41201E;
+    color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0B1514; --surface:#13231F; --ink:#E2EFEC; --muted:#8FA9A4; --line:#27403B;
+  --accent:#45C8B4; --accent-ink:#04201C; --tint:#1A3530;
+  --warm:#F0B72F; --warm-tint:#3A2E10;
+  --good:#43C47F; --good-tint:#133A26; --bad:#F0716A; --bad-tint:#41201E;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:400 18px/1.55 var(--f-b);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);background:var(--bg);z-index:10}
+sub,sup{font-size:.68em;line-height:0}
+h1,h2,h3{font-family:var(--f-d);margin:0;text-wrap:balance;line-height:1.2}
+h1{font-weight:700;font-size:clamp(32px,5.5vw,48px)}
+h2{font-weight:600;font-size:clamp(24px,3.4vw,30px)}
+h3{font-weight:600;font-size:20px}
+p{margin:0}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--bg);display:flex;align-items:center;gap:14px;padding-block:10px;border-bottom:1px solid var(--line)}
+.brand{font:700 22px var(--f-d);color:var(--accent);text-decoration:none;white-space:nowrap}
+#nav{display:flex;gap:6px;overflow-x:auto;min-width:0;flex:1;scrollbar-width:none}
+#nav::-webkit-scrollbar{display:none}
+#nav a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:999px;color:var(--muted);font:600 16px var(--f-b);text-decoration:none;white-space:nowrap}
+#nav a.on{background:var(--ink);color:var(--bg)}
+.wrap{max-width:1040px;margin:0 auto;padding-block:22px 56px;display:flex;flex-direction:column;gap:20px}
+.lead{color:var(--muted);max-width:60ch}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:20px;min-width:0}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.btn,.chip,.opt,.tile,.flash{-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+.btn{min-height:56px;padding:0 24px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 18px var(--f-b);cursor:pointer}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.big{min-height:84px;font-size:24px;flex:1;min-width:200px}
+.btn:active,.opt:active,.chip:active{transform:scale(.98)}
+.btn:focus-visible,.chip:focus-visible,.opt:focus-visible,.tile:focus-visible,.flash:focus-visible,#nav a:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.chip{min-height:48px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 16px var(--f-b);cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip[aria-pressed="true"]{background:var(--tint);border-color:var(--accent)}
+.chip .n{color:var(--muted);font-weight:500;font-size:14px}
+.label{font:600 14px var(--f-d);letter-spacing:.06em;color:var(--muted);text-transform:uppercase}
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:22px;align-items:center}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:14px}
+.tile{display:flex;flex-direction:column;gap:8px;padding:18px;border-radius:18px;background:var(--surface);border:1px solid var(--line);color:var(--ink);text-decoration:none;min-height:150px}
+.tile svg{width:52px;height:52px;color:var(--accent)}
+.tile h3{font-size:21px}
+.tile p{color:var(--muted);font-size:16px;line-height:1.4}
+.tile .best{font:600 14px var(--f-b);color:var(--warm);margin-top:auto}
+.curve{width:100%;height:auto;display:block}
+.curve .ax{fill:var(--muted);font:13px var(--f-b)}
+.curve .ln{stroke:var(--line);stroke-width:1.5;fill:none}
+.curve .cv{stroke:var(--accent);stroke-width:3.5;fill:none}
+.curve .dot{fill:var(--warm);stroke:var(--surface);stroke-width:3}
+input[type=range]{width:100%;height:44px;accent-color:var(--accent)}
+.status{min-height:3.2em;font-weight:500}
+.hud{display:flex;flex-wrap:wrap;gap:8px 22px;align-items:baseline;color:var(--muted);font-weight:500}
+.hud b{color:var(--ink);font:700 22px var(--f-d)}
+.hot{color:var(--warm);font-weight:700}
+.meter{height:10px;background:var(--line);border-radius:99px;overflow:hidden}
+.meter>i{display:block;height:100%;background:var(--accent);width:var(--w,0%)}
+.qtext{font:500 clamp(21px,3vw,26px)/1.45 var(--f-b)}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.opt{display:flex;gap:14px;align-items:flex-start;text-align:left;width:100%;min-height:68px;padding:14px 16px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:500 19px/1.4 var(--f-b);cursor:pointer}
+.opt .k{flex:none;width:32px;height:32px;border-radius:9px;background:var(--tint);display:grid;place-items:center;font:700 16px var(--f-d)}
+.opt:disabled{cursor:default;color:var(--ink)}
+.opt.ok{border-color:var(--good);background:var(--good-tint)}
+.opt.no{border-color:var(--bad);background:var(--bad-tint)}
+.opt.dim{opacity:.55}
+.opt.sel{border-color:var(--accent);background:var(--tint)}
+.opt.gone{opacity:.45;border-style:dashed;border-color:var(--good);background:var(--good-tint)}
+.fb{border-radius:16px;padding:16px 18px;display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.fb.good{background:var(--good-tint);border:1px solid var(--good)}
+.fb.bad{background:var(--bad-tint);border:1px solid var(--bad)}
+.fb b{font:600 20px var(--f-d)}
+.gain{color:var(--good);font-weight:700}
+.score{font:700 clamp(56px,10vw,88px)/1 var(--f-d);color:var(--accent)}
+.bars{display:flex;flex-direction:column;gap:12px}
+.bars .r{display:grid;grid-template-columns:minmax(120px,200px) 1fr 64px;gap:12px;align-items:center}
+.bars .r span:last-child{text-align:right;font-variant-numeric:tabular-nums;color:var(--muted)}
+.flash{display:flex;flex-direction:column;justify-content:center;gap:16px;width:100%;min-height:300px;padding:28px;border-radius:22px;border:2px solid var(--line);background:var(--surface);color:var(--ink);text-align:center;font:inherit;cursor:pointer}
+.flash.back{background:var(--tint);border-color:var(--accent)}
+.flash small{color:var(--muted);font:600 14px var(--f-d);letter-spacing:.06em}
+.flash .ff{font:600 clamp(28px,5vw,40px)/1.3 var(--f-d)}
+.flash .bk{font:500 clamp(20px,2.8vw,24px)/1.5 var(--f-b);max-width:34em;margin-inline:auto}
+.flash .hint{color:var(--muted);font-size:16px}
+.big-formula{font:700 clamp(56px,12vw,104px)/1 var(--f-d);text-align:center;padding-block:18px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.cols>div{display:flex;flex-direction:column;gap:10px;min-width:0}
+.stepper{display:inline-flex;align-items:center;gap:6px}
+.stepper button{width:52px;height:52px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:700 24px var(--f-d);cursor:pointer;touch-action:manipulation}
+.stepper output{min-width:44px;text-align:center;font:700 22px var(--f-d);font-variant-numeric:tabular-nums}
+.shape-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px;align-items:center}
+.shape-grid svg{width:100%;max-width:340px;height:auto;margin-inline:auto;display:block}
+.shape-grid .ctr{fill:var(--accent)}
+.shape-grid .lg{fill:var(--surface);stroke:var(--accent);stroke-width:3}
+.shape-grid .bd{stroke:var(--accent);stroke-width:3}
+.shape-grid .lp{fill:var(--warm)}
+.pill{display:inline-block;padding:2px 12px;border-radius:99px;background:var(--tint);font-weight:600;font-size:15px}
+.tbl{overflow-x:auto}
+table{border-collapse:collapse;width:100%;min-width:620px;font-size:17px}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:600 15px var(--f-d);color:var(--muted)}
+td.num,th.num{text-align:center;font-variant-numeric:tabular-nums}
+.res{display:flex;flex-direction:column;gap:10px}
+.res .line{display:grid;grid-template-columns:minmax(150px,230px) 1fr 110px;gap:12px;align-items:center}
+.res .line span:last-child{text-align:right;font-variant-numeric:tabular-nums;font-weight:600}
+.delta{font:700 clamp(30px,5vw,44px)/1.1 var(--f-d)}
+.delta.neg{color:var(--good)}
+.delta.pos{color:var(--bad)}
+.numin{width:110px;min-height:48px;border-radius:12px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font:600 18px var(--f-b);padding:0 10px;text-align:center}
+.timebox{font:700 28px var(--f-d);font-variant-numeric:tabular-nums}
+.timebox.low{color:var(--bad)}
+.note{color:var(--muted);font-size:16px}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@media (prefers-reduced-motion:reduce){.shake{animation:none}.btn:active,.opt:active,.chip:active{transform:none}}
+@media (max-width:760px){
+  .hero,.shape-grid{grid-template-columns:1fr}
+  .bars .r{grid-template-columns:1fr 56px}
+  .bars .r span:first-child{grid-column:1/-1}
+  .res .line{grid-template-columns:1fr 90px}
+  .res .line span:first-child{grid-column:1/-1}
+  .cols{gap:10px}
+}
+</style>
+
+<header class="top"><a class="brand" href="#home">ลุยพันธะเคมี</a><nav id="nav" aria-label="เมนู"></nav></header>
+<main class="wrap" id="main"></main>
+
+<script>
+(function(){
+'use strict';
+var $=function(s,r){return (r||document).querySelector(s)};
+var M=document.getElementById('main');
+var chem=function(s){return String(s).replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>').replace(/\^([+\-−]?\d*[+\-−]?)/g,function(m,x){return x?'<sup>'+x+'</sup>':m})};
+var shuffle=function(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t}return a};
+var fmt=function(n){return Number.isInteger(n)?n.toLocaleString('en-US'):n.toFixed(1)};
+
+/* ---------- storage (per viewer, optional) ---------- */
+var S={best:{},known:[],cat:{}};
+try{var raw=localStorage.getItem('luphantha-v1');if(raw){var o=JSON.parse(raw);S.best=o.best||{};S.known=o.known||[];S.cat=o.cat||{}}}catch(e){}
+function save(){try{localStorage.setItem('luphantha-v1',JSON.stringify(S))}catch(e){}}
+
+/* ---------- content ---------- */
+var CATS={bond:'พันธะและลิวอิส',name:'ชื่อสาร',energy:'พลังงานพันธะ',shape:'รูปร่างโมเลกุล',polar:'สภาพขั้ว',imf:'แรงยึดเหนี่ยว',net:'ตาข่าย โลหะ ไอออนิก'};
+var Q=[];
+function q(c,t,o,e){Q.push({c:c,t:t,o:o,e:e})}
+/* the FIRST option is always the correct one; options are shuffled at play time */
+
+q('bond','F2 มีพันธะชนิดใด และทั้งโมเลกุลมีอิเล็กตรอนคู่โดดเดี่ยวกี่คู่?',['พันธะเดี่ยว, 6 คู่','พันธะเดี่ยว, 3 คู่','พันธะคู่, 4 คู่','พันธะเดี่ยว, 8 คู่'],'F แต่ละอะตอมมี 7 e⁻ ใช้ร่วมกัน 1 คู่ เหลือคู่โดดเดี่ยวอะตอมละ 3 คู่ รวม 6 คู่ (F–F)');
+q('bond','พันธะระหว่าง O กับ O ใน O2 เป็นพันธะแบบใด?',['พันธะคู่','พันธะเดี่ยว','พันธะสาม','พันธะไอออนิก'],'O มี 6 e⁻ ต้องการอีก 2 จึงใช้ร่วมกัน 2 คู่ เขียนเป็น O=O');
+q('bond','N2 ใช้อิเล็กตรอนร่วมกันกี่คู่ระหว่างอะตอม N สองอะตอม?',['3 คู่ (พันธะสาม)','1 คู่','2 คู่','4 คู่'],'N มี 5 e⁻ ต้องการอีก 3 จึงใช้ร่วมกัน 3 คู่ เป็น N≡N');
+q('bond','โมเลกุลใดมีพันธะสามอยู่ในโครงสร้างลิวอิส?',['HCN','CS2','H2O2','NF3'],'HCN เป็น H–C≡N ส่วน CS2 เป็น S=C=S (พันธะคู่ 2 พันธะ) H2O2 และ NF3 มีพันธะเดี่ยวเท่านั้น');
+q('bond','NF3 มีอิเล็กตรอนคู่ร่วมพันธะและคู่โดดเดี่ยวทั้งโมเลกุลกี่คู่ ตามลำดับ?',['3 และ 10','3 และ 9','4 และ 9','3 และ 12'],'เวเลนซ์ e⁻ รวม = 5 + 3×7 = 26 e⁻ = 13 คู่ ร่วมพันธะ 3 คู่ ที่เหลือ 10 คู่เป็นคู่โดดเดี่ยว (N 1 คู่ F อะตอมละ 3 คู่)');
+q('bond','ในโครงสร้างลิวอิสของ H2O2 (H–O–O–H) อะตอม O แต่ละอะตอมมีคู่โดดเดี่ยวกี่คู่?',['2 คู่','1 คู่','3 คู่','ไม่มี'],'O มีพันธะ 2 พันธะ (4 e⁻) และคู่โดดเดี่ยว 2 คู่ (4 e⁻) รวมครบ 8 e⁻');
+q('bond','ซิลิคอนกับคลอรีนรวมกันตามกฎออกเตตได้สูตรใด?',['SiCl4','SiCl','SiCl2','SiCl3'],'Si มี 4 e⁻ วงนอก ต้องการอีก 4 จึงสร้างพันธะเดี่ยว 4 พันธะกับ Cl 4 อะตอม');
+q('bond','ฟอสฟอรัสกับไฮโดรเจนรวมกันตามกฎออกเตตได้สูตรใด?',['PH3','PH','PH2','PH4'],'P มี 5 e⁻ ต้องการอีก 3 จึงสร้างพันธะกับ H 3 อะตอม โดย P เป็นอะตอมกลาง และมีคู่โดดเดี่ยว 1 คู่');
+q('bond','BeH2 เป็นไปตามกฎออกเตตหรือไม่?',['ไม่เป็น เพราะ Be มี e⁻ รอบอะตอมเพียง 4 ตัว','เป็น เพราะ Be มี 8 e⁻','ไม่เป็น เพราะ Be มี 10 e⁻','เป็น เพราะ H มี 8 e⁻'],'Be มี 2 e⁻ วงนอก สร้าง 2 พันธะเดี่ยวกับ H จึงมี e⁻ รอบ Be แค่ 4 ตัว ส่วน H ครบ 2 ตัว');
+q('bond','ใน ClF3 อะตอมกลาง Cl มี e⁻ รอบอะตอมกี่ตัว?',['10 ตัว','6 ตัว','8 ตัว','12 ตัว'],'Cl มีพันธะ 3 พันธะ (6 e⁻) และคู่โดดเดี่ยว 2 คู่ (4 e⁻) รวม 10 e⁻ เกินกฎออกเตต');
+q('bond','โคออร์ดิเนตโคเวเลนต์ต่างจากพันธะโคเวเลนต์ปกติอย่างไร?',['อิเล็กตรอนคู่ร่วมพันธะมาจากอะตอมใดอะตอมหนึ่งฝ่ายเดียว','ใช้อิเล็กตรอนร่วมกัน 3 คู่เสมอ','เกิดระหว่างโลหะกับโลหะ','เกิดจากการถ่ายโอนอิเล็กตรอน'],'พันธะนี้เกิดเมื่ออะตอมหนึ่งยังมี e⁻ ไม่ครบออกเตต และอีกอะตอมหนึ่งให้คู่ e⁻ มาใช้ร่วมกัน');
+
+q('name','CO อ่านว่าอะไร?',['คาร์บอนมอนอกไซด์','คาร์บอนออกไซด์','โมโนคาร์บอนออกไซด์','คาร์บอนไดออกไซด์'],'ธาตุตัวหลังมี 1 อะตอม ต้องระบุ mono เสมอ ส่วนธาตุตัวแรกมี 1 อะตอมไม่ต้องระบุ');
+q('name','N2O อ่านว่าอะไร?',['ไดไนโตรเจนมอนอกไซด์','ไนโตรเจนมอนอกไซด์','ไดไนโตรเจนออกไซด์','ไนโตรเจนไดออกไซด์'],'N มี 2 อะตอม (ได) และ O มี 1 อะตอม ต้องระบุ มอน');
+q('name','N2O3 อ่านว่าอะไร?',['ไดไนโตรเจนไตรออกไซด์','ไนโตรเจนไตรออกไซด์','ไดไนโตรเจนออกไซด์ 3','ไนโตรเจนไดออกไซด์'],'N 2 อะตอม = ได, O 3 อะตอม = ไตร');
+q('name','สูตรของซีนอนเตตระฟลูออไรด์คือข้อใด?',['XeF4','XeF2','XeF6','Xe4F'],'เตตระ = 4 อะตอม F ส่วน Xe ตัวแรกมี 1 อะตอมไม่ต้องบอกจำนวน');
+q('name','BrF5 อ่านว่าอะไร?',['โบรมีนเพนตะฟลูออไรด์','โบรมีนฟลูออไรด์','โบรมีนเพนตะฟลูออรีน','เพนตะโบรมีนฟลูออไรด์'],'ตัวแรก Br 1 อะตอม ไม่ต้องบอกจำนวน ตัวหลัง F 5 อะตอม = เพนตะ และเปลี่ยนเสียงท้ายเป็น ไ-ด์');
+q('name','ไดซิลิคอนเฮกซะโบรไมด์ เขียนสูตรได้เป็นข้อใด?',['Si2Br6','SiBr6','Si6Br2','Si2Br'],'ได = 2 อะตอม Si, เฮกซะ = 6 อะตอม Br');
+q('name','P4O10 อ่านว่าอะไร?',['เตตระฟอสฟอรัสเดคะออกไซด์','ฟอสฟอรัสออกไซด์','ฟอสฟอรัสเดคะออกไซด์','เตตระฟอสฟอรัสเพนตะออกไซด์'],'P 4 อะตอม = เตตระ, O 10 อะตอม = เดคะ');
+q('name','ในสูตรโมเลกุล OF2 ทำไมจึงเขียน O ไว้ก่อน F?',['O มีค่า EN ต่ำกว่า F จึงเขียนก่อน','F มีค่า EN ต่ำกว่า','O มีมวลมากกว่า','เขียนตัวใดก่อนก็ได้'],'เรียงตามค่า EN จากน้อยไปมาก ...Cl, O, F โดย F มี EN สูงสุดจึงอยู่ท้ายสุดเสมอ');
+q('name','SeF6 อ่านว่าอะไร?',['ซีลีเนียมเฮกซะฟลูออไรด์','ซีลีเนียมฟลูออไรด์','เฮกซะซีลีเนียมฟลูออไรด์','ซีลีเนียมเฮกซะฟลูออรีน'],'Se 1 อะตอม ไม่ต้องบอกจำนวน F 6 อะตอม = เฮกซะ');
+
+q('energy','ระยะห่างระหว่างนิวเคลียสที่ทำให้พลังงานศักย์รวมต่ำสุด เรียกว่าอะไร?',['ความยาวพันธะ','พลังงานพันธะ','พลังงานไอออไนเซชัน','รัศมีอะตอม'],'ในโมเลกุล H2 ค่านี้คือ 74 pm เป็นจุดที่แรงดึงดูดและแรงผลักสมดุลกัน');
+q('energy','เรียงความยาวพันธะระหว่าง C กับ O จากมากไปน้อย',['C–O > C=O > C≡O','C≡O > C=O > C–O','C=O > C–O > C≡O','ยาวเท่ากันหมด'],'พันธะเดี่ยวยาวที่สุด รองลงมาพันธะคู่ และพันธะสามสั้นที่สุด');
+q('energy','พันธะระหว่างอะตอมคู่เดียวกัน ชนิดใดมีพลังงานพันธะสูงที่สุด?',['พันธะสาม','พันธะเดี่ยว','พันธะคู่','เท่ากันทุกชนิด'],'พลังงานพันธะ สาม > คู่ > เดี่ยว ซึ่งตรงข้ามกับความยาวพันธะ');
+q('energy','พันธะ O–O ในโอโซน (O3) ยาว 128 pm เพียงค่าเดียว ซึ่งอยู่ระหว่าง 148 pm กับ 121 pm อธิบายได้ด้วยแนวคิดใด?',['เรโซแนนซ์','VSEPR','โคออร์ดิเนตโคเวเลนต์','แรงลอนดอน'],'โครงสร้างจริงเป็นโครงสร้างเรโซแนนซ์ผสม ทั้งสองพันธะจึงเหมือนกัน');
+q('energy','สลายพันธะในโมเลกุล CH4 1 โมลเป็นอะตอมเดี่ยว ต้องใช้พลังงานเท่าใด (C–H = 414 kJ/mol)?',['1,656 kJ','414 kJ','828 kJ','3,312 kJ'],'CH4 1 โมล มีพันธะ C–H 4 โมล 4 × 414 = 1,656 kJ เป็นกระบวนการดูดพลังงาน');
+q('energy','เผา CH4 1 โมล: สลายพันธะสารตั้งต้นใช้ 2,652 kJ สร้างพันธะผลิตภัณฑ์คาย 3,460 kJ ΔH เป็นเท่าใด?',['−808 kJ (คายพลังงาน)','+808 kJ (ดูดพลังงาน)','−3,460 kJ','+2,652 kJ'],'ΔH = 2,652 − 3,460 = −808 kJ ค่าเป็นลบแสดงว่าคายพลังงาน');
+q('energy','ข้อใดเรียงพลังงานพันธะ X–X ได้ถูกต้อง?',['Cl2 > Br2 > I2','I2 > Br2 > Cl2','Br2 > Cl2 > I2','เท่ากันทั้งสาม'],'อะตอมใหญ่ขึ้น พันธะยาวขึ้น พลังงานพันธะลดลง ค่าเฉลี่ยในตารางคือ 242, 193 และ 151 kJ/mol');
+q('energy','HF + Cl2 → HCl + ClF มี ΔH = +120 kJ โดยพลังงานพันธะ H–F 567, H–Cl 431, Cl–Cl 242 kJ/mol พลังงานพันธะ Cl–F เป็นเท่าใด?',['258 kJ/mol','378 kJ/mol','120 kJ/mol','689 kJ/mol'],'สลายพันธะ = 567 + 242 = 809 จาก ΔH = 809 − (431 + x) = 120 ได้ x = 258');
+q('energy','ปฏิกิริยาเป็นแบบดูดพลังงานเมื่อใด?',['พลังงานที่ใช้สลายพันธะ มากกว่าพลังงานที่คายจากการสร้างพันธะ','พลังงานที่คายจากการสร้างพันธะ มากกว่าที่ใช้สลายพันธะ','มีแต่การสร้างพันธะ','ไม่มีการสลายพันธะ'],'ΔH = พลังงานสลายพันธะ − พลังงานสร้างพันธะ ถ้าได้ค่าบวกคือดูดพลังงาน');
+q('energy','H2(g) + 436 kJ → 2H(g) ข้อใดถูกต้อง?',['ไฮโดรเจน 2 อะตอมมีพลังงานสูงกว่าไฮโดรเจน 1 โมเลกุล','โมเลกุล H2 เสถียรน้อยกว่าอะตอม H','อะตอม H รวมเป็น H2 แล้วดูดพลังงาน','H2 มีพลังงานสูงกว่า 2H'],'สลาย H2 ต้องดูดพลังงาน จึงแปลว่า H เดี่ยวมีพลังงานสูงกว่า ส่วนการรวมเป็น H2 คายพลังงานและเสถียรกว่า (2 mol ของ H รวมกันคาย 436 kJ)');
+q('energy','LiAlH4 (Li⁺ Al³⁺ 4H⁻) มี ΔHf = −116.3 kJ/mol จากข้อมูลในโจทย์ พลังงานแลตทิซเป็นเท่าใด?',['−6,856.3 kJ/mol','+6,856.3 kJ/mol','−7,440.3 kJ/mol','−6,420.3 kJ/mol'],'Li: 159 + 520 = 679 / Al: 330 + 577 + 1,823 + 2,751 = 5,481 / 2H2 → 4H: 2 × 436 = 872 / 4H + 4e⁻ → 4H⁻: 4 × (−73) = −292 รวม 6,740 จึงได้ U = −116.3 − 6,740 = −6,856.3');
+q('energy','เผา C2H2 1 โมล (C2H2 + 5/2 O2 → 2CO2 + H2O) ΔH ประมาณเท่าใด? (C≡C 839, C–H 414, O=O 498, C=O 804, O–H 463 kJ/mol)',['−1,230 kJ','+1,230 kJ','−2,460 kJ','−808 kJ'],'สลาย = 839 + 2×414 + 2.5×498 = 2,912 / สร้าง = 4×804 + 2×463 = 4,142 ΔH = 2,912 − 4,142 = −1,230 (สมการ 2 โมลได้ −2,460)');
+q('energy','เผา C2H4 1 โมล ได้ ΔH เท่าใด? (C=C 614, C–H 414, O=O 498, C=O 804, O–H 463 kJ/mol)',['−1,304 kJ','+1,304 kJ','−3,764 kJ','−652 kJ'],'สลาย = 614 + 4×414 + 3×498 = 3,764 / สร้าง = 4×804 + 4×463 = 5,068 ΔH = 3,764 − 5,068 = −1,304');
+
+q('shape','AX2E2 มีรูปร่างโมเลกุลแบบใด?',['มุมงอ','เส้นตรง','สามเหลี่ยมแบนราบ','ทรงสี่หน้า'],'ตัวอย่างคือ H2O มุมพันธะ 104.5°');
+q('shape','NH3 มีสูตรทั่วไปและรูปร่างตามข้อใด?',['AX3E1 พีระมิดฐานสามเหลี่ยม','AX3 สามเหลี่ยมแบนราบ','AX4 ทรงสี่หน้า','AX2E2 มุมงอ'],'N มีพันธะ 3 พันธะ และคู่โดดเดี่ยว 1 คู่ มุมพันธะประมาณ 107°');
+q('shape','BF3 มีรูปร่างโมเลกุลแบบใด?',['สามเหลี่ยมแบนราบ','พีระมิดฐานสามเหลี่ยม','รูปตัวที','มุมงอ'],'AX3 ไม่มีคู่โดดเดี่ยว มุมพันธะ 120° (B มี e⁻ รอบอะตอมแค่ 6 ตัว จึงผิดกฎออกเตต)');
+q('shape','ClF3 มีรูปร่างโมเลกุลแบบใด?',['รูปตัวที (T-shaped)','สามเหลี่ยมแบนราบ','พีระมิดฐานสามเหลี่ยม','กระดานหก'],'Cl มี 3 พันธะและคู่โดดเดี่ยว 2 คู่ เป็น AX3E2');
+q('shape','XeF4 มีรูปร่างโมเลกุลแบบใด?',['สี่เหลี่ยมแบนราบ','ทรงสี่หน้า','กระดานหก','ทรงแปดหน้า'],'Xe มี 4 พันธะ และคู่โดดเดี่ยว 2 คู่ เป็น AX4E2');
+q('shape','SF4 (AX4E1) มีรูปร่างโมเลกุลแบบใด?',['กระดานหก (seesaw)','ทรงสี่หน้า','สี่เหลี่ยมแบนราบ','พีระมิดคู่ฐานสามเหลี่ยม'],'มี 4 พันธะ และคู่โดดเดี่ยว 1 คู่ จึงเป็นรูปกระดานหก');
+q('shape','PCl5 มีรูปร่างโมเลกุลแบบใด?',['พีระมิดคู่ฐานสามเหลี่ยม','ทรงแปดหน้า','พีระมิดฐานสี่เหลี่ยม','ทรงสี่หน้า'],'AX5 ไม่มีคู่โดดเดี่ยว มีมุม 90° และ 120°');
+q('shape','IF5 (AX5E1) มีรูปร่างโมเลกุลแบบใด?',['พีระมิดฐานสี่เหลี่ยม','ทรงแปดหน้า','พีระมิดคู่ฐานสามเหลี่ยม','สี่เหลี่ยมแบนราบ'],'จัดตัวแบบทรงแปดหน้า แต่ตำแหน่งหนึ่งเป็นคู่โดดเดี่ยว');
+q('shape','N2O (N–N–O) มีรูปร่างโมเลกุลแบบใด?',['เส้นตรง','มุมงอ','รูปตัวที','สามเหลี่ยมแบนราบ'],'N ตรงกลางมี 2 บริเวณ และไม่มีคู่โดดเดี่ยว เป็น AX2');
+q('shape','NO3⁻ มีรูปร่างโมเลกุลแบบใด?',['สามเหลี่ยมแบนราบ','พีระมิดฐานสามเหลี่ยม','ทรงสี่หน้า','มุมงอ'],'N มี 3 บริเวณ ไม่มีคู่โดดเดี่ยว เป็น AX3 และมีโครงสร้างเรโซแนนซ์');
+q('shape','I3⁻ มีรูปร่างโมเลกุลแบบใด?',['เส้นตรง','มุมงอ','รูปตัวที','สามเหลี่ยมแบนราบ'],'I ตรงกลางมี 2 พันธะ และคู่โดดเดี่ยว 3 คู่ เป็น AX2E3 เหมือน XeF2');
+q('shape','IO3⁻ มีรูปร่างโมเลกุลแบบใด?',['พีระมิดฐานสามเหลี่ยม','สามเหลี่ยมแบนราบ','ทรงสี่หน้า','รูปตัวที'],'I ตรงกลางมี 3 พันธะ และคู่โดดเดี่ยว 1 คู่ เป็น AX3E1');
+q('shape','เปรียบเทียบมุมพันธะ BH3 กับ SiH4 ข้อใดถูก?',['BH3 (120°) > SiH4 (109.5°)','SiH4 > BH3','เท่ากัน','BH3 เป็น 90°'],'BH3 เป็น AX3 สามเหลี่ยมแบนราบ 120° ส่วน SiH4 เป็นทรงสี่หน้า 109.5°');
+q('shape','เปรียบเทียบมุมพันธะ H3O⁺ กับ H2O ข้อใดถูก?',['H3O⁺ > H2O','H2O > H3O⁺','เท่ากัน','H3O⁺ เป็นเส้นตรง'],'H3O⁺ เป็น AX3E1 (≈107°) ส่วน H2O เป็น AX2E2 (104.5°) คู่โดดเดี่ยวยิ่งมาก ผลักคู่พันธะให้มุมแคบลง');
+q('shape','เปรียบเทียบมุมพันธะ NH3 กับ H2S ข้อใดถูก?',['NH3 มากกว่า H2S','H2S มากกว่า NH3','เท่ากัน','เปรียบเทียบไม่ได้'],'N มี EN สูงกว่า S ดึงคู่พันธะเข้าใกล้อะตอมกลางมากกว่า คู่พันธะผลักกันแรงขึ้น มุมจึงกว้าง (NH3 ≈ 107°, H2S ≈ 92°)');
+q('shape','ธาตุ X เลขอะตอม 32 รวมกับ Cl ตามกฎออกเตต ได้สูตรและรูปร่างตามข้อใด?',['XCl4 ทรงสี่หน้า ไม่มีขั้ว','XCl3 พีระมิดฐานสามเหลี่ยม','XCl2 มุมงอ','XCl4 สี่เหลี่ยมแบนราบ'],'เลขอะตอม 32 คือ Ge อยู่หมู่ IVA มี 4 e⁻ วงนอก จึงได้ GeCl4 เป็น AX4 สมมาตร เวกเตอร์หักล้างหมด');
+q('shape','ธาตุ Y เลขอะตอม 51 รวมกับ Cl ตามกฎออกเตต ได้สูตรและรูปร่างตามข้อใด?',['YCl3 พีระมิดฐานสามเหลี่ยม มีขั้ว','YCl5 พีระมิดคู่ฐานสามเหลี่ยม','YCl4 ทรงสี่หน้า','YCl3 สามเหลี่ยมแบนราบ ไม่มีขั้ว'],'เลขอะตอม 51 คือ Sb อยู่หมู่ VA มี 5 e⁻ ต้องการอีก 3 จึงได้ SbCl3 เป็น AX3E1');
+
+q('polar','ข้อใดเป็นโมเลกุลไม่มีขั้ว?',['CBr4','CH3Cl','NH3','OF2'],'CBr4 เป็นทรงสี่หน้าที่อะตอมล้อมรอบเหมือนกันทั้งหมด เวกเตอร์ขั้วหักล้างกันหมด');
+q('polar','CO2 เป็นโมเลกุลไม่มีขั้วเพราะอะไร?',['เป็นเส้นตรง เวกเตอร์ขั้วพันธะหักล้างกันหมด','พันธะ C=O ไม่มีขั้ว','C กับ O มี EN เท่ากัน','เป็นแก๊ส'],'พันธะ C=O มีขั้ว แต่เวกเตอร์ทั้งสองชี้ตรงข้ามกันและมีขนาดเท่ากัน จึงหักล้างหมด');
+q('polar','ข้อใดเป็นโมเลกุลมีขั้ว ทั้งที่รูปร่างเป็นทรงสี่หน้า?',['CH2Cl2','CCl4','SiCl4','CBr4'],'อะตอมล้อมรอบไม่เหมือนกัน (H 2 ตัว Cl 2 ตัว) เวกเตอร์ขั้วจึงหักล้างไม่หมด');
+q('polar','พันธะใดมีขั้วมากที่สุด?',['F–H','O–H','N–H','S–H'],'F มี EN สูงที่สุด ผลต่าง EN กับ H จึงมากที่สุด ส่วน B–H และ C–H ขั้วน้อยกว่ามาก');
+q('polar','BrCN (CBrN) มีรูปร่างและสภาพขั้วตามข้อใด?',['เส้นตรง มีขั้ว','เส้นตรง ไม่มีขั้ว','มุมงอ มีขั้ว','สามเหลี่ยมแบนราบ ไม่มีขั้ว'],'Br–C≡N เป็นเส้นตรง แต่ปลายสองข้างเป็นอะตอมต่างชนิด เวกเตอร์ขั้วจึงหักล้างไม่หมด');
+q('polar','PH3 มีรูปร่างและสภาพขั้วตามข้อใด?',['พีระมิดฐานสามเหลี่ยม มีขั้ว','สามเหลี่ยมแบนราบ ไม่มีขั้ว','ทรงสี่หน้า ไม่มีขั้ว','มุมงอ มีขั้ว'],'P มีคู่โดดเดี่ยว 1 คู่ จึงเป็น AX3E1 เวกเตอร์ไม่หักล้างหมด');
+q('polar','BCl3 เป็นโมเลกุลไม่มีขั้วเพราะอะไร?',['สามเหลี่ยมแบนราบสมมาตร เวกเตอร์ขั้วหักล้างกัน','ไม่มีพันธะที่มีขั้ว','มีคู่โดดเดี่ยวที่อะตอมกลาง','เป็นสารไอออนิก'],'พันธะ B–Cl มีขั้ว แต่ 3 เวกเตอร์ทำมุม 120° เท่ากัน จึงหักล้างหมด');
+
+q('imf','แรงยึดเหนี่ยวหลักระหว่างโมเลกุล CH4 คืออะไร?',['แรงแผ่กระจายลอนดอน','พันธะไฮโดรเจน','แรงระหว่างขั้ว','พันธะโคเวเลนต์'],'CH4 ไม่มีขั้ว จึงมีเฉพาะแรงลอนดอน');
+q('imf','HCl เป็นโมเลกุลมีขั้ว แรงยึดเหนี่ยวระหว่างโมเลกุลที่สำคัญคืออะไร?',['แรงระหว่างขั้ว (และแรงลอนดอน)','พันธะไฮโดรเจน','พันธะไอออนิก','พันธะโลหะ'],'Cl ไม่ใช่ F, O, N จึงไม่เกิดพันธะไฮโดรเจน');
+q('imf','H2S มีแรงยึดเหนี่ยวระหว่างโมเลกุลชนิดใดเป็นหลัก?',['แรงระหว่างขั้ว และแรงลอนดอน','พันธะไฮโดรเจน','แรงลอนดอนเท่านั้น','พันธะไอออนิก'],'S ไม่ใช่ F, O, N แม้จะมี H ก็ไม่เกิดพันธะไฮโดรเจน');
+q('imf','กรดแอซีติก CH3COOH มีแรงยึดเหนี่ยวระหว่างโมเลกุลที่แข็งแรงที่สุดคือข้อใด?',['พันธะไฮโดรเจน','แรงลอนดอน','พันธะโลหะ','แรงระหว่างขั้วอย่างเดียว'],'มี H ต่ออยู่กับ O (O–H) จึงเกิดพันธะไฮโดรเจนระหว่างโมเลกุลได้');
+q('imf','CO2 ในสถานะของแข็ง (น้ำแข็งแห้ง) ยึดกันด้วยแรงชนิดใด?',['แรงแผ่กระจายลอนดอน','พันธะไฮโดรเจน','แรงระหว่างขั้ว','พันธะโคเวเลนต์'],'CO2 เป็นโมเลกุลไม่มีขั้ว จึงมีเฉพาะแรงลอนดอน');
+q('imf','พันธะไฮโดรเจนเกิดขึ้นเมื่อ H สร้างพันธะโคเวเลนต์กับอะตอมใด?',['F, O หรือ N','C, S หรือ P','Cl, Br หรือ I','Na, K หรือ Li'],'ต้องเป็นอะตอมขนาดเล็กที่ EN สูง คือ F, O, N');
+q('imf','Br2 กับ H2 สารใดมีจุดเดือดสูงกว่า?',['Br2 เพราะโมเลกุลใหญ่กว่า แรงลอนดอนมากกว่า','H2 เพราะมีขั้ว','เท่ากัน','H2 เพราะเบากว่า'],'ทั้งคู่ไม่มีขั้ว แรงลอนดอนเพิ่มตามขนาดโมเลกุล');
+q('imf','HF กับ HI สารใดมีจุดเดือดสูงกว่า?',['HF เพราะเกิดพันธะไฮโดรเจน','HI เพราะมวลโมเลกุลมากกว่า','เท่ากัน','HI เพราะเกิดพันธะไฮโดรเจน'],'พันธะไฮโดรเจนของ HF แข็งแรงกว่าแรงระหว่างขั้วของ HI แม้ HI จะมีมวลโมเลกุลมากกว่า');
+q('imf','NH3 กับ NF3 สารใดมีจุดเดือดสูงกว่า?',['NH3 เพราะเกิดพันธะไฮโดรเจน','NF3 เพราะมวลมากกว่า','เท่ากัน','NF3 เพราะเกิดพันธะไฮโดรเจน'],'NH3 มี H ต่อกับ N จึงเกิดพันธะไฮโดรเจน ส่วน NF3 ไม่มี H');
+q('imf','SiH4 กับ SnH4 สารใดมีจุดเดือดสูงกว่า?',['SnH4 เพราะแรงลอนดอนมากกว่า','SiH4 เพราะมีขั้ว','SnH4 เพราะเกิดพันธะไฮโดรเจน','เท่ากัน'],'ทั้งคู่ไม่มีขั้ว SnH4 มีขนาดใหญ่กว่า');
+q('imf','CH3Cl กับ CH3OH สารใดมีจุดเดือดสูงกว่า?',['CH3OH เพราะเกิดพันธะไฮโดรเจน','CH3Cl เพราะมวลมากกว่า','เท่ากัน','CH3Cl เพราะแรงลอนดอน'],'CH3OH มี O–H เกิดพันธะไฮโดรเจนระหว่างโมเลกุลได้');
+q('imf','เหตุใด CH3OH ละลายน้ำได้ แต่ CHCl3 ไม่ละลายน้ำ?',['CH3OH สร้างพันธะไฮโดรเจนกับน้ำได้ ส่วน CHCl3 สร้างไม่ได้','CHCl3 เป็นสารไอออนิก','CH3OH เป็นโมเลกุลไม่มีขั้ว','CHCl3 มีมวลโมเลกุลน้อยกว่า'],'หมู่ –OH ของเมทานอลเกิดพันธะไฮโดรเจนกับน้ำ ส่วน CHCl3 ไม่มี H ต่อกับ F, O, N');
+q('imf','แรงแผ่กระจายลอนดอนแรงขึ้นตามปัจจัยใด?',['ขนาด (มวล) ของโมเลกุล','จำนวนไอออน','ความมีขั้วของพันธะ','จำนวนคู่โดดเดี่ยว'],'โมเลกุลใหญ่กว่า กลุ่มอิเล็กตรอนบิดเบี้ยวได้ง่ายกว่า แรงลอนดอนจึงมากกว่า จุดเดือดสูงขึ้น');
+
+q('net','แกรไฟต์นำไฟฟ้าได้ แต่เพชรไม่นำ เพราะอะไร?',['ใน C แกรไฟต์สร้างพันธะ 3 พันธะ จึงมีอิเล็กตรอนอิสระระหว่างชั้น','เพชรเป็นโลหะ','แกรไฟต์เป็นสารไอออนิก','เพชรมีอะตอมหนักกว่า'],'ใน C ของเพชรสร้างพันธะเดี่ยวครบ 4 พันธะ จึงไม่มีอิเล็กตรอนอิสระ');
+q('net','เพชรมีโครงสร้างผลึกแบบใด?',['C แต่ละอะตอมสร้างพันธะเดี่ยว 4 พันธะ จัดเป็นทรงสี่หน้าต่อกันเป็นร่างแห','วงหกเหลี่ยมซ้อนเป็นชั้น','ไอออนบวกลบเรียงสลับกัน','ทะเลอิเล็กตรอน'],'ลักษณะแบบนี้ทำให้เพชรแข็งมากและมีจุดหลอมเหลวสูงมาก');
+q('net','สารใดเป็นสารโคเวเลนต์โครงร่างตาข่าย?',['SiO2','CO2','H2O','CH4'],'SiO2 และ SiC เป็นสารโคเวเลนต์ร่างตาข่ายเหมือนเพชร ส่วน CO2, H2O, CH4 เป็นโมเลกุลเล็ก');
+q('net','ตีทองคำเป็นแผ่นบางได้เพราะอะไร?',['อะตอมเลื่อนไถลได้ โดยทะเลอิเล็กตรอนยังยึดไว้ จึงไม่แตกหัก','ทองมีพันธะไอออนิก','ทองเป็นของแข็งโมเลกุล','โมเลกุลทองมีขั้ว'],'ผลึกไอออนิกถ้าเลื่อนชั้นจะเกิดแรงผลักระหว่างไอออนชนิดเดียวกันจนแตก ส่วนโลหะไม่เป็นเช่นนั้น');
+q('net','พันธะโลหะเกิดได้เพราะโลหะมีสมบัติใด?',['พลังงานไอออไนเซชันต่ำ เวเลนซ์อิเล็กตรอนจึงเคลื่อนที่อิสระ','ค่า EN สูง','รับอิเล็กตรอนได้ง่าย','มีสถานะเป็นแก๊ส'],'แบบจำลองนี้เรียกว่าทะเลอิเล็กตรอน');
+q('net','ผลึกไอออนิกนำไฟฟ้าได้ในกรณีใด?',['เมื่อหลอมเหลวหรือละลายน้ำ','เมื่อเป็นของแข็ง','ทุกสถานะ','ไม่นำไฟฟ้าเลย'],'ในของแข็งไอออนอยู่กับที่ เมื่อหลอมเหลวหรือละลายน้ำไอออนเคลื่อนที่ได้ ต่างจากโลหะที่นำได้ทั้งของแข็งและของเหลว');
+q('net','สาร A: จุดหลอมเหลว 681 °C ละลายน้ำ ของแข็งไม่นำไฟฟ้า แต่หลอมเหลวนำ เป็นสารประเภทใด?',['สารไอออนิก','โลหะ','โคเวเลนต์โมเลกุลเล็ก','โคเวเลนต์โครงร่างตาข่าย'],'ละลายน้ำ และนำไฟฟ้าเฉพาะเมื่อหลอมเหลวเป็นลักษณะของสารไอออนิก');
+q('net','สาร B: จุดหลอมเหลว 1,085 °C ไม่ละลายน้ำ นำไฟฟ้าทั้งของแข็งและของเหลว เป็นสารประเภทใด?',['โลหะ','สารไอออนิก','โคเวเลนต์โมเลกุลเล็ก','โคเวเลนต์โครงร่างตาข่าย'],'นำไฟฟ้าได้ทั้งของแข็งและของเหลวเป็นลักษณะของโลหะ');
+q('net','สาร C: จุดหลอมเหลว −127 °C ไม่ละลายน้ำ ไม่นำไฟฟ้าทุกสถานะ เป็นสารประเภทใด?',['โคเวเลนต์โมเลกุลเล็ก (ไม่มีขั้ว)','สารไอออนิก','โลหะ','โคเวเลนต์โครงร่างตาข่าย'],'จุดหลอมเหลวต่ำมากแสดงว่าแรงระหว่างโมเลกุลอ่อน และไม่ละลายน้ำแสดงว่าไม่มีขั้ว');
+q('net','สาร D: จุดหลอมเหลว 1,713 °C ไม่ละลายน้ำ ไม่นำไฟฟ้าทุกสถานะ เป็นสารประเภทใด?',['โคเวเลนต์โครงร่างตาข่าย','สารไอออนิก','โลหะ','โคเวเลนต์โมเลกุลเล็ก'],'จุดหลอมเหลวสูงมากแต่ไม่นำไฟฟ้า เหมือน SiO2');
+q('net','สาร B นำไฟฟ้าตอนหลอมเหลว สารละลายมี pH เป็นกลาง คือสารใดในรายการนี้?',['เกลือแกง NaCl','น้ำตาลทราย','แกรไฟต์','แมกนีเซียม'],'NaCl เป็นสารไอออนิก เมื่อหลอมเหลวนำไฟฟ้า สารละลายมี pH ≈ 7');
+q('net','สาร A ทนความร้อนสูง นำไฟฟ้าได้ตอนเป็นของแข็ง และเผาไหม้ได้ CO2 คือสารใด?',['แกรไฟต์','เกลือแกง','ตะกั่ว','น้ำตาลทราย'],'เกิด CO2 แสดงว่ามีคาร์บอน และนำไฟฟ้าตอนเป็นของแข็ง จึงเป็นแกรไฟต์ ส่วนน้ำตาลทรายไม่นำไฟฟ้า');
+q('net','สาร C นำไฟฟ้าทั้งของแข็งและของเหลว และทำปฏิกิริยากับ HCl ได้ตะกอนสีขาวกับแก๊ส H2 คือสารใด?',['ตะกั่ว (Pb)','แมกนีเซียม (Mg)','เกลือแกง','น้ำตาลทราย'],'Pb ให้ PbCl2 ซึ่งเป็นตะกอนสีขาว ส่วน Mg ให้ MgCl2 ที่ละลายน้ำ จึงไม่เกิดตะกอน');
+q('net','สารใดเป็นสารประกอบไอออนิก?',['LiF','OF2','NCl3','BCl3'],'Li เป็นโลหะ F เป็นอโลหะ ส่วนที่เหลือเกิดจากอโลหะกับอโลหะหรือธาตุกึ่งโลหะ จึงเป็นโคเวเลนต์');
+q('net','ธาตุคลอรีนรวมกับธาตุใดแล้วได้สารโคเวเลนต์?',['N (ได้ NCl3)','Li (ได้ LiCl)','Mg (ได้ MgCl2)','Cs (ได้ CsCl)'],'อโลหะรวมกับอโลหะเกิดพันธะโคเวเลนต์ ส่วนโลหะหมู่ IA, IIA รวมกับ Cl ได้สารไอออนิก');
+
+/* flashcards */
+var CARDS=[];
+function cd(c,f,b){CARDS.push({c:c,f:f,b:b})}
+cd('bond','พันธะโคเวเลนต์','เกิดระหว่างอโลหะกับอโลหะ โดยใช้เวเลนซ์อิเล็กตรอนร่วมกัน ไม่มีอะตอมใดสูญเสียอิเล็กตรอน');
+cd('bond','พันธะเดี่ยว พันธะคู่ พันธะสาม','ใช้ e⁻ ร่วมกัน 1 คู่ 2 คู่ 3 คู่ เขียนแทนด้วย – = ≡ เช่น F–F, O=O, N≡N');
+cd('bond','อิเล็กตรอนคู่โดดเดี่ยว','คู่ e⁻ ที่ไม่ได้ใช้สร้างพันธะ อยู่กับอะตอมเดียว เช่น F ในโมเลกุล F2 มีอะตอมละ 3 คู่');
+cd('bond','กฎออกเตต','อะตอมมี e⁻ รอบนอกครบ 8 ตัวแล้วเสถียร (H และ He ครบที่ 2 ตัว)');
+cd('bond','โคออร์ดิเนตโคเวเลนต์','e⁻ คู่ร่วมพันธะมาจากอะตอมใดอะตอมหนึ่งฝ่ายเดียว เกิดเมื่ออีกอะตอมยังมีเวเลนซ์ e⁻ ไม่ครบออกเตต');
+cd('bond','ข้อยกเว้นของกฎออกเตต','BeH2 (Be มี 4 e⁻), BF3 (B มี 6 e⁻), ClF3 (Cl มี 10 e⁻), PCl5 (P มี 10 e⁻), SF6 (S มี 12 e⁻)');
+cd('name','ลำดับการเขียนสูตรโมเลกุล','เรียงตาม EN จากน้อยไปมาก: B, Si, C, Sb, As, P, N, H, Te, Se, S, At, I, Br, Cl, O, F (ยกเว้น NH3 และ CH4)');
+cd('name','เลขภาษากรีก','1 mono, 2 di, 3 tri, 4 tetra, 5 penta, 6 hexa, 7 hepta, 8 octa, 9 nona, 10 deca');
+cd('name','กติกาการอ่านชื่อสารโคเวเลนต์','ตัวหน้ามี 1 อะตอมไม่ต้องบอกจำนวน ตัวหลังต้องบอกเสมอ และลงท้ายเสียงเป็น ไ-ด์ (ide) เช่น CO คาร์บอนมอนอกไซด์, CCl4 คาร์บอนเตตระคลอไรด์');
+cd('energy','ความยาวพันธะ','ระยะห่างระหว่างนิวเคลียสที่ทำให้พลังงานศักย์รวมต่ำสุด พันธะเดี่ยว > คู่ > สาม (H2 = 74 pm)');
+cd('energy','พลังงานพันธะ','พลังงานน้อยที่สุดที่ใช้สลายพันธะ 1 โมลของโมเลกุลสถานะแก๊ส พันธะสาม > คู่ > เดี่ยว');
+cd('energy','ΔH ของปฏิกิริยา','ΔH = Σ พลังงานสลายพันธะของสารตั้งต้น − Σ พลังงานสร้างพันธะของผลิตภัณฑ์ ค่าลบ = คายพลังงาน ค่าบวก = ดูดพลังงาน');
+cd('energy','เรโซแนนซ์','โมเลกุลหรือไอออนที่เขียนลิวอิสได้หลายแบบ ตำแหน่งอะตอมเหมือนกัน ย้ายเฉพาะคู่ e⁻ เช่น O3 ที่พันธะ O–O ยาวเท่ากัน 128 pm');
+cd('shape','ทฤษฎี VSEPR','คู่ e⁻ รอบอะตอมกลางผลักกัน จึงจัดตัวให้ห่างกันที่สุด เขียนแทนด้วย AXmEn');
+cd('shape','AX2 · AX3 · AX4','เส้นตรง 180° · สามเหลี่ยมแบนราบ 120° · ทรงสี่หน้า 109.5°');
+cd('shape','AX2E1 · AX2E2','มุมงอ (≈119.5°) · มุมงอ (104.5° เช่น H2O)');
+cd('shape','AX3E1 · AX3E2','พีระมิดฐานสามเหลี่ยม (≈107° เช่น NH3) · รูปตัวที (ClF3)');
+cd('shape','AX4E1 · AX4E2','กระดานหก (SF4) · สี่เหลี่ยมแบนราบ (XeF4)');
+cd('shape','AX5 · AX5E1 · AX6','พีระมิดคู่ฐานสามเหลี่ยม (PCl5) · พีระมิดฐานสี่เหลี่ยม (IF5) · ทรงแปดหน้า (SF6)');
+cd('polar','สภาพขั้วของพันธะ','อะตอมต่างชนิดมี EN ต่างกันจึงมีขั้ว (δ+ ที่ EN ต่ำ, δ− ที่ EN สูง) อะตอมชนิดเดียวกันไม่มีขั้ว');
+cd('polar','สภาพขั้วของโมเลกุล','รวมเวกเตอร์ขั้วพันธะ หักล้างหมด = ไม่มีขั้ว (CO2, BF3, CCl4) เหลือสุทธิ = มีขั้ว (H2O, NH3, CH3Cl)');
+cd('imf','แรงแผ่กระจายลอนดอน','เกิดกับทุกโมเลกุล โดยเฉพาะโมเลกุลไม่มีขั้ว ยิ่งโมเลกุลใหญ่ยิ่งแรง จุดเดือดสูงขึ้น');
+cd('imf','แรงระหว่างขั้ว','เกิดระหว่างโมเลกุลมีขั้ว ขั้วบวกของโมเลกุลหนึ่งดึงดูดขั้วลบของอีกโมเลกุล');
+cd('imf','พันธะไฮโดรเจน','H ที่ต่ออยู่กับ F, O หรือ N ดึงดูดกับคู่โดดเดี่ยวของ F, O, N ในโมเลกุลข้างเคียง แข็งแรงกว่าแรงระหว่างขั้วและแรงลอนดอน');
+cd('imf','การละลายน้ำ','โมเลกุลมีขั้วละลายน้ำได้ดี โมเลกุลไม่มีขั้วไม่ละลาย บางชนิดแตกตัวเป็นไอออนเมื่อละลาย จึงนำไฟฟ้าได้');
+cd('net','เพชร','C แต่ละอะตอมสร้างพันธะเดี่ยว 4 พันธะ จัดเป็นทรงสี่หน้า แข็งมาก ไม่นำไฟฟ้า');
+cd('net','แกรไฟต์','C สร้าง 3 พันธะ เป็นวงหกเหลี่ยมซ้อนเป็นชั้น มี e⁻ อิสระ จึงนำไฟฟ้าตามแนวระนาบของชั้น');
+cd('net','สารโคเวเลนต์โครงร่างตาข่าย','จุดหลอมเหลวและจุดเดือดสูงมาก เช่น เพชร แกรไฟต์ SiO2 SiC');
+cd('net','พันธะโลหะ','โลหะมีพลังงานไอออไนเซชันต่ำ เวเลนซ์ e⁻ เคลื่อนที่อิสระ อธิบายด้วยแบบจำลองทะเลอิเล็กตรอน');
+cd('net','สมบัติของโลหะ','นำความร้อนและไฟฟ้าดี ตีเป็นแผ่นได้โดยไม่แตก เพราะอะตอมเลื่อนไถลโดยยังมีทะเลอิเล็กตรอนยึดไว้');
+cd('net','เปรียบเทียบการนำไฟฟ้า','ไอออนิก: ของแข็งไม่นำ หลอมเหลวนำ · โลหะ: นำทุกสถานะ · โมเลกุลโคเวเลนต์: ไม่นำ');
+
+/* polarity sprint */
+var POL=[
+['H2O',1,'มุมงอ เวกเตอร์ขั้วพันธะหักล้างกันไม่หมด'],
+['OF2',1,'มุมงอ เวกเตอร์ขั้วพันธะหักล้างกันไม่หมด'],
+['BrCN',1,'เส้นตรง แต่ปลายสองข้างเป็นอะตอมต่างชนิด'],
+['PH3',1,'พีระมิดฐานสามเหลี่ยม มีคู่โดดเดี่ยวที่ P'],
+['CBr4',0,'ทรงสี่หน้า อะตอมล้อมรอบเหมือนกัน หักล้างหมด'],
+['CO2',0,'เส้นตรงสมมาตร หักล้างหมด'],
+['BF3',0,'สามเหลี่ยมแบนราบสมมาตร หักล้างหมด'],
+['BCl3',0,'สามเหลี่ยมแบนราบสมมาตร หักล้างหมด'],
+['CCl4',0,'ทรงสี่หน้าสมมาตร หักล้างหมด'],
+['CH3Cl',1,'ทรงสี่หน้า แต่อะตอมล้อมรอบต่างกัน'],
+['NH3',1,'พีระมิดฐานสามเหลี่ยม มีคู่โดดเดี่ยวที่ N'],
+['XeF4',0,'สี่เหลี่ยมแบนราบสมมาตร หักล้างหมด'],
+['XeF2',0,'เส้นตรงสมมาตร หักล้างหมด'],
+['SF6',0,'ทรงแปดหน้าสมมาตร หักล้างหมด'],
+['ClF3',1,'รูปตัวที เวกเตอร์ขั้วหักล้างไม่หมด'],
+['SF4',1,'กระดานหก เวกเตอร์ขั้วหักล้างไม่หมด'],
+['CHCl3',1,'ทรงสี่หน้า แต่อะตอมล้อมรอบต่างกัน'],
+['CH2Cl2',1,'ทรงสี่หน้า แต่อะตอมล้อมรอบต่างกัน'],
+['SiCl4',0,'ทรงสี่หน้าสมมาตร หักล้างหมด'],
+['AsCl5',0,'พีระมิดคู่ฐานสามเหลี่ยมสมมาตร หักล้างหมด'],
+['Cl2O',1,'มุมงอ เวกเตอร์ขั้วพันธะหักล้างกันไม่หมด'],
+['HCl',1,'สองอะตอมต่างชนิด พันธะมีขั้ว'],
+['Cl2',0,'อะตอมชนิดเดียวกัน พันธะไม่มีขั้ว']
+];
+
+/* name match */
+var PAIRS=[['CO2','คาร์บอนไดออกไซด์'],['CO','คาร์บอนมอนอกไซด์'],['BF3','โบรอนไตรฟลูออไรด์'],['N2O','ไดไนโตรเจนมอนอกไซด์'],['N2O3','ไดไนโตรเจนไตรออกไซด์'],['P4O10','เตตระฟอสฟอรัสเดคะออกไซด์'],['OF2','ออกซิเจนไดฟลูออไรด์'],['CCl4','คาร์บอนเตตระคลอไรด์'],['XeF4','ซีนอนเตตระฟลูออไรด์'],['BrF5','โบรมีนเพนตะฟลูออไรด์'],['PH3','ฟอสฟอรัสไตรไฮไดรด์'],['SbBr3','แอนติโมนีไตรโบรไมด์'],['SeF6','ซีลีเนียมเฮกซะฟลูออไรด์'],['Si2Br6','ไดซิลิคอนเฮกซะโบรไมด์'],['P2S3','ไดฟอสฟอรัสไตรซัลไฟด์'],['N2S5','ไดไนโตรเจนเพนตะซัลไฟด์']];
+
+/* shapes */
+var SH={
+'2,0':{n:'เส้นตรง',a:'180°',ex:'CO2, BeH2',l:[90,270],p:[]},
+'2,1':{n:'มุมงอ',a:'≈ 119.5°',ex:'NO2^-, SO2',l:[210,330],p:[90]},
+'2,2':{n:'มุมงอ',a:'104.5°',ex:'H2O, OF2',l:[225,315],p:[60,120]},
+'2,3':{n:'เส้นตรง',a:'180°',ex:'XeF2, I3^-',l:[90,270],p:[0,150,210]},
+'3,0':{n:'สามเหลี่ยมแบนราบ',a:'120°',ex:'BF3, BCl3, NO3^-',l:[90,210,330],p:[]},
+'3,1':{n:'พีระมิดฐานสามเหลี่ยม',a:'≈ 107°',ex:'NH3, H3O^+, IO3^-',l:[200,270,340],p:[90]},
+'3,2':{n:'รูปตัวที (T)',a:'≈ 90°',ex:'ClF3',l:[90,270,0],p:[150,210]},
+'4,0':{n:'ทรงสี่หน้า',a:'109.5°',ex:'CH4, CCl4, SiCl4',l:[90,210,330,270],p:[]},
+'4,1':{n:'กระดานหก (seesaw)',a:'≈ 90° และ 120°',ex:'SF4',l:[90,270,210,330],p:[0]},
+'4,2':{n:'สี่เหลี่ยมแบนราบ',a:'90°',ex:'XeF4',l:[0,90,180,270],p:[45,225]},
+'5,0':{n:'พีระมิดคู่ฐานสามเหลี่ยม',a:'90° และ 120°',ex:'PCl5',l:[90,270,160,20,320],p:[]},
+'5,1':{n:'พีระมิดฐานสี่เหลี่ยม',a:'≈ 90°',ex:'IF5',l:[90,180,0,225,315],p:[270]},
+'6,0':{n:'ทรงแปดหน้า',a:'90°',ex:'SF6',l:[90,270,180,0,225,45],p:[]}
+};
+
+/* bond energies */
+var BONDS=[
+{id:'CH',n:'C–H',e:414},{id:'CC',n:'C–C',e:347},{id:'CdC',n:'C=C',e:614},{id:'CtC',n:'C≡C',e:839},
+{id:'CdO',n:'C=O (ใน CO2)',e:804},{id:'OdO',n:'O=O',e:498},{id:'OH',n:'O–H',e:463},{id:'HH',n:'H–H',e:436},
+{id:'NtN',n:'N≡N',e:945},{id:'NH',n:'N–H',e:391},{id:'HF',n:'H–F',e:567},{id:'HCl',n:'H–Cl',e:431},
+{id:'ClCl',n:'Cl–Cl',e:242},{id:'X',n:'พันธะอื่น (ใส่ค่าเอง)',e:258,custom:true}];
+var PRE={
+ch4:{t:'เผา CH4',b:{CH:4,OdO:2},f:{CdO:2,OH:4},div:1,note:'CH4 + 2O2 → CO2 + 2H2O'},
+c2h4:{t:'เผา C2H4',b:{CdC:1,CH:4,OdO:3},f:{CdO:4,OH:4},div:1,note:'C2H4 + 3O2 → 2CO2 + 2H2O'},
+c2h2:{t:'เผา C2H2',b:{CtC:2,CH:4,OdO:5},f:{CdO:8,OH:4},div:2,note:'2C2H2 + 5O2 → 4CO2 + 2H2O (หาร 2 เพื่อให้ได้ต่อ 1 โมล C2H2)'},
+nh3:{t:'สังเคราะห์ NH3',b:{NtN:1,HH:3},f:{NH:6},div:1,note:'N2 + 3H2 → 2NH3'},
+hf:{t:'HF + Cl2',b:{HF:1,ClCl:1},f:{HCl:1,X:1},div:1,cust:258,note:'HF + Cl2 → HCl + ClF (แถว “พันธะอื่น” คือ Cl–F)'}
+};
+
+/* ---------- router ---------- */
+var A={};
+var timer=null;
+var NAV=[['home','หน้าแรก'],['quiz','ลุยโจทย์'],['cards','แฟลชการ์ด'],['polar','ขั้วไว'],['match','จับคู่ชื่อ'],['shapes','รูปร่าง'],['energy','พลังงาน'],['notes','สรุป']];
+var ROUTES={};
+function stopTimers(){if(timer){clearInterval(timer);timer=null}if(pol&&pol.s==='play')pol=null}
+function render(){
+  stopTimers();
+  var r=(location.hash||'#home').slice(1);
+  if(!ROUTES[r])r='home';
+  $('#nav').innerHTML=NAV.map(function(n){return '<a href="#'+n[0]+'"'+(n[0]===r?' class="on" aria-current="page"':'')+'>'+n[1]+'</a>'}).join('');
+  ROUTES[r]();
+  window.scrollTo(0,0);
+}
+document.addEventListener('click',function(e){var t=e.target.closest('[data-a]');if(t&&A[t.dataset.a])A[t.dataset.a](t,e)});
+window.addEventListener('hashchange',render);
+
+/* ---------- home ---------- */
+var ICO={
+quiz:'<svg viewBox="0 0 64 64" aria-hidden="true"><g stroke="currentColor" stroke-width="3"><path d="M32 32V10M32 32L12 44M32 32L52 44M32 32V54"/></g><circle cx="32" cy="32" r="9" fill="currentColor"/><g fill="var(--tint)" stroke="currentColor" stroke-width="3"><circle cx="32" cy="10" r="6"/><circle cx="12" cy="44" r="6"/><circle cx="52" cy="44" r="6"/><circle cx="32" cy="54" r="6"/></g></svg>',
+cards:'<svg viewBox="0 0 64 64" aria-hidden="true"><rect x="8" y="14" width="40" height="30" rx="6" fill="var(--tint)" stroke="currentColor" stroke-width="3"/><rect x="16" y="22" width="40" height="30" rx="6" fill="var(--surface)" stroke="currentColor" stroke-width="3"/><path d="M26 34h20M26 42h12" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>',
+polar:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 38L14 22M32 38L50 22" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="38" r="12" fill="currentColor"/><g fill="var(--tint)" stroke="currentColor" stroke-width="3"><circle cx="14" cy="20" r="7"/><circle cx="50" cy="20" r="7"/></g><path d="M32 8v10M27 13l5-5 5 5" stroke="currentColor" stroke-width="3" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+match:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M12 32h40" stroke="currentColor" stroke-width="3"/><path d="M12 28h40M12 36h40" stroke="currentColor" stroke-width="3"/><circle cx="12" cy="32" r="9" fill="var(--tint)" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="32" r="9" fill="currentColor"/><circle cx="52" cy="32" r="9" fill="var(--tint)" stroke="currentColor" stroke-width="3"/></svg>',
+shapes:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 30L32 8M32 30L10 46M32 30L54 46" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="30" r="9" fill="currentColor"/><g fill="var(--tint)" stroke="currentColor" stroke-width="3"><circle cx="32" cy="9" r="6"/><circle cx="10" cy="46" r="6"/><circle cx="54" cy="46" r="6"/></g><circle cx="26" cy="54" r="2.5" fill="currentColor"/><circle cx="38" cy="54" r="2.5" fill="currentColor"/></svg>',
+energy:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M8 10C12 50 20 56 28 54C38 52 46 38 58 36" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/><path d="M8 38h50" stroke="var(--muted)" stroke-width="1.5" stroke-dasharray="4 4"/></svg>',
+notes:'<svg viewBox="0 0 64 64" aria-hidden="true"><path d="M32 8l20 12v24L32 56 12 44V20z" fill="var(--tint)" stroke="currentColor" stroke-width="3" stroke-linejoin="round"/><path d="M32 8v48M12 20l40 24M52 20L12 44" stroke="currentColor" stroke-width="2" opacity=".5"/></svg>'
+};
+var E=function(r){return 436*Math.pow(1-Math.exp(-0.0194*(r-74)),2)-436};
+var CX=function(r){return 40+(r-35)*460/215};
+var CY=function(e){return 20+(140-e)/3};
+function curvePath(){var d='';for(var r=35;r<=250;r+=3){d+=(d?'L':'M')+CX(r).toFixed(1)+' '+CY(E(r)).toFixed(1)}return d}
+function viewHome(){
+  var tiles=[
+    ['quiz','ลุยโจทย์','โจทย์ 4 ตัวเลือก ครบทุกหัวข้อในชีท มีคะแนนต่อเนื่องและสรุปหมวดที่ยังพลาด',S.best.quiz?'คะแนนสูงสุด '+S.best.quiz:''],
+    ['cards','แฟลชการ์ด','แตะการ์ดเพื่อดูคำตอบ การ์ดที่ยังไม่แน่นจะวนกลับมาให้ทวน',S.known.length?'จำได้แล้ว '+S.known.length+'/'+CARDS.length+' ใบ':''],
+    ['polar','ขั้วไว','60 วินาที ตัดสินให้ทันว่าโมเลกุลมีขั้วหรือไม่ แล้วดูเหตุผลทีละข้อ',S.best.polar?'คะแนนสูงสุด '+S.best.polar:''],
+    ['match','จับคู่ชื่อ','จับคู่สูตรโมเลกุลกับชื่อสารโคเวเลนต์ให้ครบ 6 คู่',S.best.match?'คะแนนสูงสุด '+S.best.match:''],
+    ['shapes','รูปร่างโมเลกุล','ปรับจำนวนอะตอมล้อมรอบกับคู่โดดเดี่ยว แล้วดูรูปร่างและมุมพันธะ',''],
+    ['energy','เครื่องคิดพลังงาน','เลือกพันธะที่สลายและสร้าง ได้ ΔH ทันที ใช้เช็กการบ้านได้',''],
+    ['notes','สรุปเนื้อหา','ตารางเปรียบเทียบพันธะ รูปร่างโมเลกุล แรงยึดเหนี่ยว และสูตรที่ต้องจำ','']];
+  M.innerHTML='<section class="hero"><div style="display:flex;flex-direction:column;gap:14px">'+
+    '<h1>ลุยพันธะเคมี</h1>'+
+    '<p class="lead">ทบทวนพันธะโคเวเลนต์และพันธะโลหะจากชีทเรียน มีโจทย์ แฟลชการ์ด และเกมสั้นๆ ที่เล่นได้บน iPad</p></div>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:6px"><h3>ลากดู: อะตอม H สองอะตอมเข้าใกล้กัน</h3>'+
+    '<svg class="curve" viewBox="0 0 520 260" role="img" aria-label="กราฟพลังงานศักย์กับระยะห่างระหว่างนิวเคลียสของ H2">'+
+    '<line class="ln" x1="40" y1="'+CY(0).toFixed(1)+'" x2="500" y2="'+CY(0).toFixed(1)+'" stroke-dasharray="5 5"/>'+
+    '<line class="ln" x1="40" y1="20" x2="40" y2="224"/><line class="ln" x1="40" y1="224" x2="500" y2="224"/>'+
+    '<path class="cv" d="'+curvePath()+'"/>'+
+    '<line class="ln" x1="'+CX(74).toFixed(1)+'" y1="'+CY(-436).toFixed(1)+'" x2="'+CX(74).toFixed(1)+'" y2="224" stroke-dasharray="3 4"/>'+
+    '<text class="ax" x="'+CX(74).toFixed(1)+'" y="242" text-anchor="middle">74 pm</text>'+
+    '<text class="ax" x="496" y="'+(CY(0)-6).toFixed(1)+'" text-anchor="end">พลังงาน 0</text>'+
+    '<text class="ax" x="500" y="256" text-anchor="end">ระยะห่างระหว่างนิวเคลียส →</text>'+
+    '<text class="ax" x="48" y="34">พลังงานศักย์</text>'+
+    '<line id="gl" class="ln" x1="0" y1="0" x2="0" y2="224" stroke-dasharray="3 4"/>'+
+    '<circle id="dot" class="dot" r="9" cx="0" cy="0"/></svg>'+
+    '<input id="rs" type="range" min="35" max="250" value="170" aria-label="ระยะห่างระหว่างนิวเคลียส (pm)">'+
+    '<p class="status" id="rst"></p>'+
+    '<p class="note">เส้นโค้งคำนวณจากแบบจำลองอย่างง่ายเพื่อให้เห็นรูปร่าง จุดต่ำสุดที่ 74 pm ตรงกับค่าในชีท</p></div></section>'+
+    '<div class="tiles">'+tiles.map(function(t){return '<a class="tile" href="#'+t[0]+'">'+ICO[t[0]]+'<h3>'+t[1]+'</h3><p>'+t[2]+'</p>'+(t[3]?'<span class="best">'+t[3]+'</span>':'')+'</a>'}).join('')+'</div>';
+  moveDot(170);
+}
+function moveDot(r){
+  var x=CX(r),y=CY(E(r));
+  var d=$('#dot'),g=$('#gl');if(!d)return;
+  d.setAttribute('cx',x.toFixed(1));d.setAttribute('cy',y.toFixed(1));
+  g.setAttribute('x1',x.toFixed(1));g.setAttribute('x2',x.toFixed(1));g.setAttribute('y1',y.toFixed(1));
+  var m;
+  if(r<60)m='ใกล้เกินไป: แรงผลักระหว่างนิวเคลียสและอิเล็กตรอนชนะ พลังงานพุ่งสูงขึ้น';
+  else if(r<70)m='ใกล้กว่าจุดสมดุลเล็กน้อย: แรงผลักเริ่มชนะ พลังงานเริ่มเพิ่มขึ้น';
+  else if(r<=78)m='สมดุล: พลังงานศักย์รวมต่ำสุด เกิดพันธะ H–H ความยาวพันธะ 74 pm';
+  else if(r<=130)m='ห่างกว่าจุดสมดุล: ยังดึงดูดกัน พลังงานต่ำกว่าตอนอะตอมแยกกัน';
+  else m='ไกลมาก: แรงดึงดูดอ่อนลง พลังงานเข้าใกล้ศูนย์ เหมือนอะตอมแยกกัน';
+  $('#rst').innerHTML='<b>'+r+' pm</b> · '+m;
+}
+document.addEventListener('input',function(e){
+  if(e.target.id==='rs')moveDot(+e.target.value);
+  if(e.target.id==='ecust'){EN.cust=parseFloat(e.target.value)||0;eUpdate()}
+  if(e.target.id==='ediv'){EN.div=parseFloat(e.target.value)||1;eUpdate()}
+});
+ROUTES.home=viewHome;
+
+/* ---------- quiz ---------- */
+var qz=null,qSel=new Set(Object.keys(CATS)),qLen=10;
+function mkItem(x){return {c:x.c,t:x.t,e:x.e,o:x.o,opts:shuffle(x.o.map(function(t,i){return {t:t,ok:i===0}}))}}
+function viewQuiz(){if(!qz)drawQSetup();else if(qz.s==='play')drawQ();else drawQResult()}
+ROUTES.quiz=viewQuiz;
+function drawQSetup(){
+  var chips=Object.keys(CATS).map(function(k){
+    var n=Q.filter(function(x){return x.c===k}).length,m=S.cat[k];
+    var pct=m&&m[1]?' · แม่น '+Math.round(m[0]/m[1]*100)+'%':'';
+    return '<button class="chip" aria-pressed="'+qSel.has(k)+'" data-a="qcat" data-k="'+k+'">'+CATS[k]+' <span class="n">'+n+' ข้อ'+pct+'</span></button>'}).join('');
+  var lens=[10,20,0].map(function(n){return '<button class="chip" aria-pressed="'+(qLen===n)+'" data-a="qlen" data-n="'+n+'">'+(n?n+' ข้อ':'ทั้งหมด')+'</button>'}).join('');
+  var cnt=Q.filter(function(x){return qSel.has(x.c)}).length;
+  M.innerHTML='<h2>ลุยโจทย์</h2><p class="lead">เลือกหมวดที่อยากฝึก ตอบถูกต่อเนื่องจะได้คะแนนโบนัส ทุกข้อมีเฉลยสั้นๆ ให้อ่านทันที</p>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:16px"><span class="label">หมวด</span><div class="row">'+chips+'</div>'+
+    '<span class="label">จำนวนข้อ</span><div class="row">'+lens+'</div>'+
+    '<div class="row"><button class="btn primary" data-a="qstart" '+(cnt?'':'disabled')+'>เริ่มเลย ('+Math.min(qLen||cnt,cnt)+' ข้อ)</button>'+(S.best.quiz?'<span class="note">คะแนนสูงสุด '+S.best.quiz+'</span>':'')+'</div></div>';
+}
+A.qcat=function(t){var k=t.dataset.k;if(qSel.has(k)){if(qSel.size>1)qSel.delete(k)}else qSel.add(k);drawQSetup()};
+A.qlen=function(t){qLen=+t.dataset.n;drawQSetup()};
+A.qstart=function(){
+  var pool=shuffle(Q.filter(function(x){return qSel.has(x.c)}));
+  if(qLen)pool=pool.slice(0,qLen);
+  qz={s:'play',items:pool.map(mkItem),i:0,score:0,streak:0,right:0,ans:null,gain:0,miss:[],pc:{}};
+  drawQ();
+};
+function drawQ(){
+  var it=qz.items[qz.i],tot=qz.items.length,a=qz.ans;
+  var opts=it.opts.map(function(o,i){
+    var cl='opt';if(a!==null)cl+=o.ok?' ok':(i===a?' no':' dim');
+    return '<button class="'+cl+'" data-a="qpick" data-i="'+i+'"'+(a!==null?' disabled':'')+'><span class="k">'+'กขคง'.charAt(i)+'</span><span>'+chem(o.t)+'</span></button>'}).join('');
+  var ok=a!==null&&it.opts[a].ok;
+  var fb=a===null?'':'<div class="fb '+(ok?'good':'bad')+'" id="fb"><b>'+(ok?'ถูกต้อง':'ยังไม่ใช่ ดูข้อที่ไฮไลต์สีเขียว')+(ok&&qz.gain?' <span class="gain">+'+qz.gain+'</span>':'')+'</b><p>'+chem(it.e)+'</p><button class="btn primary" data-a="qnext">'+(qz.i+1>=tot?'ดูผลคะแนน':'ข้อต่อไป')+'</button></div>';
+  M.innerHTML='<div class="hud"><span>ข้อ <b>'+(qz.i+1)+'</b>/'+tot+'</span><span>คะแนน <b>'+qz.score+'</b></span><span class="'+(qz.streak>1?'hot':'')+'">ถูกต่อเนื่อง ×'+qz.streak+'</span><span class="pill">'+CATS[it.c]+'</span></div>'+
+    '<div class="meter" style="--w:'+((qz.i+(a!==null?1:0))/tot*100)+'%"><i></i></div>'+
+    '<div class="card"><p class="qtext">'+chem(it.t)+'</p></div><div class="opts">'+opts+'</div>'+fb;
+  if(a!==null){var f=$('#fb');if(f&&f.scrollIntoView)f.scrollIntoView({block:'nearest'})}
+}
+A.qpick=function(t){
+  if(qz.ans!==null)return;
+  var it=qz.items[qz.i],i=+t.dataset.i,ok=it.opts[i].ok;
+  qz.ans=i;
+  var c=S.cat[it.c]||[0,0];c[1]++;
+  qz.pc[it.c]=qz.pc[it.c]||[0,0];qz.pc[it.c][1]++;
+  if(ok){qz.streak++;qz.gain=10+Math.min(qz.streak-1,5)*2;qz.score+=qz.gain;qz.right++;c[0]++;qz.pc[it.c][0]++}
+  else{qz.streak=0;qz.gain=0;qz.miss.push(it)}
+  S.cat[it.c]=c;save();drawQ();
+};
+A.qnext=function(){
+  qz.i++;qz.ans=null;qz.gain=0;
+  if(qz.i>=qz.items.length){qz.s='done';S.best.quiz=Math.max(S.best.quiz||0,qz.score);save();drawQResult()}
+  else{drawQ();window.scrollTo(0,0)}
+};
+function drawQResult(){
+  var tot=qz.items.length,pct=Math.round(qz.right/tot*100);
+  var bars=Object.keys(qz.pc).map(function(k){var p=qz.pc[k];return '<div class="r"><span>'+CATS[k]+'</span><div class="meter" style="--w:'+(p[0]/p[1]*100)+'%"><i></i></div><span>'+p[0]+'/'+p[1]+'</span></div>'}).join('');
+  M.innerHTML='<h2>ผลการเล่น</h2><div class="card" style="display:flex;flex-direction:column;gap:18px">'+
+    '<div><div class="score">'+qz.score+'</div><p class="lead">ถูก '+qz.right+' จาก '+tot+' ข้อ ('+pct+'%)'+(qz.score>=(S.best.quiz||0)&&qz.score>0?' · ทำสถิติใหม่':'')+'</p></div>'+
+    '<div class="bars">'+bars+'</div>'+
+    '<div class="row">'+(qz.miss.length?'<button class="btn primary" data-a="qretry">ทำข้อที่พลาดอีกครั้ง ('+qz.miss.length+')</button>':'')+
+    '<button class="btn" data-a="qagain">เลือกชุดใหม่</button></div></div>';
+}
+A.qretry=function(){var m=qz.miss;qz={s:'play',items:shuffle(m).map(mkItem),i:0,score:0,streak:0,right:0,ans:null,gain:0,miss:[],pc:{}};drawQ();window.scrollTo(0,0)};
+A.qagain=function(){qz=null;drawQSetup()};
+
+/* ---------- flashcards ---------- */
+var cs=null,cSel=new Set(Object.keys(CATS)),cHide=false;
+function viewCards(){if(!cs)drawCSetup();else if(cs.i>=cs.list.length)drawCDone();else drawC()}
+ROUTES.cards=viewCards;
+function drawCSetup(){
+  var chips=Object.keys(CATS).map(function(k){var n=CARDS.filter(function(x){return x.c===k}).length;
+    return '<button class="chip" aria-pressed="'+cSel.has(k)+'" data-a="ccat" data-k="'+k+'">'+CATS[k]+' <span class="n">'+n+'</span></button>'}).join('');
+  M.innerHTML='<h2>แฟลชการ์ด</h2><p class="lead">อ่านหัวข้อ นึกคำตอบในใจ แล้วแตะการ์ดเพื่อเช็ก ถ้ายังไม่แน่นการ์ดจะวนกลับมาท้ายสำรับ</p>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:16px"><span class="label">หมวด</span><div class="row">'+chips+'</div>'+
+    '<div class="row"><button class="chip" aria-pressed="'+cHide+'" data-a="chide">ซ่อนใบที่จำได้แล้ว ('+S.known.length+')</button>'+(S.known.length?'<button class="chip" data-a="creset">ล้างความจำ</button>':'')+'</div>'+
+    '<div class="row"><button class="btn primary" data-a="cstart">เริ่มทบทวน</button></div></div>';
+}
+A.ccat=function(t){var k=t.dataset.k;if(cSel.has(k)){if(cSel.size>1)cSel.delete(k)}else cSel.add(k);drawCSetup()};
+A.chide=function(){cHide=!cHide;drawCSetup()};
+A.creset=function(){S.known=[];save();drawCSetup()};
+A.cstart=function(){
+  var list=CARDS.map(function(x,i){return {id:i,c:x.c,f:x.f,b:x.b}}).filter(function(x){return cSel.has(x.c)&&!(cHide&&S.known.indexOf(x.id)>=0)});
+  if(!list.length){M.insertAdjacentHTML('beforeend','<p class="note">ไม่มีการ์ดเหลือในหมวดที่เลือก ลองปิดตัวเลือกซ่อนใบที่จำได้แล้ว</p>');return}
+  cs={list:shuffle(list),i:0,flip:false,got:0,again:0,total:list.length};drawC();
+};
+function drawC(){
+  var c=cs.list[cs.i];
+  M.innerHTML='<div class="hud"><span>ใบที่ <b>'+Math.min(cs.got+1,cs.total)+'</b>/'+cs.total+'</span><span>จำได้ <b>'+cs.got+'</b></span><span>ทวน <b>'+cs.again+'</b></span><span class="pill">'+CATS[c.c]+'</span></div>'+
+    '<div class="meter" style="--w:'+(cs.got/cs.total*100)+'%"><i></i></div>'+
+    '<button class="flash'+(cs.flip?' back':'')+'" data-a="cflip" aria-live="polite"><small>'+(cs.flip?'คำตอบ':'หัวข้อ')+'</small><div class="ff">'+chem(c.f)+'</div>'+
+    (cs.flip?'<div class="bk">'+chem(c.b)+'</div>':'<span class="hint">แตะเพื่อดูคำตอบ</span>')+'</button>'+
+    (cs.flip?'<div class="row"><button class="btn big" data-a="cagain">ยังไม่แน่น</button><button class="btn big primary" data-a="cgot">จำได้</button></div>':'');
+}
+A.cflip=function(){cs.flip=!cs.flip;drawC()};
+A.cgot=function(){var c=cs.list[cs.i];if(S.known.indexOf(c.id)<0)S.known.push(c.id);save();cs.got++;cs.i++;cs.flip=false;viewCards();window.scrollTo(0,0)};
+A.cagain=function(){var c=cs.list[cs.i];cs.list.push(c);cs.again++;cs.i++;cs.flip=false;viewCards();window.scrollTo(0,0)};
+function drawCDone(){
+  M.innerHTML='<h2>ครบสำรับแล้ว</h2><div class="card" style="display:flex;flex-direction:column;gap:16px"><p class="lead">จำได้ '+cs.got+' ใบ ต้องทวนซ้ำ '+cs.again+' ครั้ง</p><div class="row"><button class="btn primary" data-a="cnew">เริ่มสำรับใหม่</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#quiz">ไปลุยโจทย์</a></div></div>';
+}
+A.cnew=function(){cs=null;drawCSetup()};
+
+/* ---------- polarity sprint ---------- */
+var pol=null;
+ROUTES.polar=function(){if(pol&&pol.s==='done')drawPolDone();else drawPolSetup()};
+function drawPolSetup(){
+  M.innerHTML='<h2>ขั้วไว</h2><p class="lead">มีเวลา 60 วินาที ดูสูตรแล้วตัดสินว่าโมเลกุลมีขั้วหรือไม่มีขั้ว ถูกต่อเนื่องได้โบนัส ตอบแล้วจะเห็นเหตุผลจากรูปร่างโมเลกุล</p>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:14px"><p>โจทย์มาจากชีทหน้า 17–18 และ 30 เช่น H2O, CBr4, BrCN, PH3, ClF3</p>'.replace(/([A-Za-z\)])(\d+)/g,'$1<sub>$2</sub>')+
+    '<div class="row"><button class="btn primary" data-a="polstart">เริ่มจับเวลา</button>'+(S.best.polar?'<span class="note">คะแนนสูงสุด '+S.best.polar+'</span>':'')+'</div></div>';
+}
+A.polstart=function(){
+  pol={s:'play',list:shuffle(POL),i:0,t:60,score:0,combo:0,right:0,n:0,ans:null};
+  drawPol();
+  timer=setInterval(function(){
+    pol.t--;var el=$('#ptime');
+    if(el){el.textContent=pol.t;if(pol.t<=10)el.classList.add('low')}
+    if(pol.t<=0){clearInterval(timer);timer=null;pol.s='done';S.best.polar=Math.max(S.best.polar||0,pol.score);save();drawPolDone()}
+  },1000);
+};
+function drawPol(){
+  var it=pol.list[pol.i%pol.list.length],a=pol.ans;
+  var ok=a!==null&&a===it[1];
+  M.innerHTML='<div class="hud"><span>เวลา <b class="timebox'+(pol.t<=10?' low':'')+'" id="ptime">'+pol.t+'</b></span><span>คะแนน <b>'+pol.score+'</b></span><span class="'+(pol.combo>1?'hot':'')+'">ต่อเนื่อง ×'+pol.combo+'</span></div>'+
+    '<div class="card"><div class="big-formula">'+chem(it[0])+'</div></div>'+
+    (a===null?'<div class="row"><button class="btn big" data-a="polans" data-v="1">มีขั้ว</button><button class="btn big" data-a="polans" data-v="0">ไม่มีขั้ว</button></div>':
+    '<div class="fb '+(ok?'good':'bad')+'"><b>'+(ok?'ถูกต้อง':'ยังไม่ใช่')+' · '+(it[1]?'มีขั้ว':'ไม่มีขั้ว')+'</b><p>'+it[2]+'</p><button class="btn primary" data-a="polnext">ข้อต่อไป</button></div>');
+}
+A.polans=function(t){
+  if(pol.ans!==null)return;
+  var v=+t.dataset.v,it=pol.list[pol.i%pol.list.length];
+  pol.ans=v;pol.n++;
+  if(v===it[1]){pol.combo++;pol.right++;pol.score+=10+Math.min(pol.combo-1,5)*2}else pol.combo=0;
+  drawPol();
+};
+A.polnext=function(){pol.i++;pol.ans=null;drawPol()};
+function drawPolDone(){
+  M.innerHTML='<h2>หมดเวลา</h2><div class="card" style="display:flex;flex-direction:column;gap:16px"><div><div class="score">'+pol.score+'</div><p class="lead">ตอบถูก '+pol.right+' จาก '+pol.n+' ข้อ'+(pol.score>0&&pol.score>=(S.best.polar||0)?' · ทำสถิติใหม่':'')+'</p></div><div class="row"><button class="btn primary" data-a="polstart">เล่นอีกรอบ</button><a class="btn" style="display:inline-flex;align-items:center;text-decoration:none" href="#shapes">ทบทวนรูปร่างโมเลกุล</a></div></div>';
+}
+
+/* ---------- name match ---------- */
+var mt=null;
+ROUTES.match=function(){if(!mt)newMatch();drawMatch()};
+function newMatch(){
+  var pick=shuffle(PAIRS).slice(0,6).map(function(p,i){return {id:i,f:p[0],n:p[1]}});
+  mt={s:'play',L:shuffle(pick),R:shuffle(pick),sel:null,done:{},cnt:0,miss:0,t0:Date.now(),bad:null};
+}
+function drawMatch(){
+  if(mt.s==='done'){
+    var secs=Math.round((mt.t1-mt.t0)/1000),sc=Math.max(0,100-mt.miss*10);
+    M.innerHTML='<h2>จับคู่ครบแล้ว</h2><div class="card" style="display:flex;flex-direction:column;gap:16px"><div><div class="score">'+sc+'</div><p class="lead">ผิด '+mt.miss+' ครั้ง ใช้เวลา '+secs+' วินาที'+(sc>0&&sc>=(S.best.match||0)?' · ทำสถิติใหม่':'')+'</p></div><div class="row"><button class="btn primary" data-a="mnew">เล่นรอบใหม่</button></div></div>';
+    return;
+  }
+  var L=mt.L.map(function(p){var cl='opt';if(mt.done[p.id])cl+=' gone';else if(mt.sel===p.id)cl+=' sel';
+    return '<button class="'+cl+'" data-a="mL" data-id="'+p.id+'"'+(mt.done[p.id]?' disabled':'')+'><span style="font:600 22px var(--f-d)">'+chem(p.f)+'</span></button>'}).join('');
+  var R=mt.R.map(function(p){var cl='opt';if(mt.done[p.id])cl+=' gone';if(mt.bad===p.id)cl+=' shake';
+    return '<button class="'+cl+'" data-a="mR" data-id="'+p.id+'"'+(mt.done[p.id]?' disabled':'')+'><span>'+p.n+'</span></button>'}).join('');
+  mt.bad=null;
+  M.innerHTML='<h2>จับคู่ชื่อ</h2><p class="lead">แตะสูตรทางซ้าย แล้วแตะชื่อที่ตรงกันทางขวา</p>'+
+    '<div class="hud"><span>จับคู่แล้ว <b>'+mt.cnt+'</b>/6</span><span>ผิด <b>'+mt.miss+'</b></span></div><div class="cols"><div>'+L+'</div><div>'+R+'</div></div>';
+}
+A.mL=function(t){var id=+t.dataset.id;if(mt.done[id])return;mt.sel=mt.sel===id?null:id;drawMatch()};
+A.mR=function(t){
+  var id=+t.dataset.id;if(mt.done[id]||mt.sel===null)return;
+  if(mt.sel===id){mt.done[id]=1;mt.cnt++;mt.sel=null;
+    if(mt.cnt===6){mt.s='done';mt.t1=Date.now();var sc=Math.max(0,100-mt.miss*10);S.best.match=Math.max(S.best.match||0,sc);save()}}
+  else{mt.miss++;mt.bad=id;mt.sel=null}
+  drawMatch();
+};
+A.mnew=function(){newMatch();drawMatch()};
+
+/* ---------- shape lab ---------- */
+var shX=2,shE=2;
+ROUTES.shapes=function(){drawShapes()};
+function shapeSvg(s){
+  var cx=110,cy=110,R=74,o='<svg viewBox="0 0 220 220" role="img" aria-label="ภาพร่างสองมิติของรูปร่างโมเลกุล">';
+  var P=function(a,r){var t=a*Math.PI/180;return [cx+r*Math.cos(t),cy-r*Math.sin(t)]};
+  s.l.forEach(function(a){var p=P(a,R);o+='<line class="bd" x1="'+cx+'" y1="'+cy+'" x2="'+p[0].toFixed(1)+'" y2="'+p[1].toFixed(1)+'"/>'});
+  s.l.forEach(function(a){var p=P(a,R);o+='<circle class="lg" cx="'+p[0].toFixed(1)+'" cy="'+p[1].toFixed(1)+'" r="16"/>'});
+  s.p.forEach(function(a){var c=P(a,46),t=(a+90)*Math.PI/180;
+    [-1,1].forEach(function(k){o+='<circle class="lp" cx="'+(c[0]+k*6*Math.cos(t)).toFixed(1)+'" cy="'+(c[1]-k*6*Math.sin(t)).toFixed(1)+'" r="4.5"/>'})});
+  o+='<circle class="ctr" cx="'+cx+'" cy="'+cy+'" r="20"/></svg>';return o;
+}
+function drawShapes(){
+  var key=shX+','+shE,s=SH[key],tot=shX+shE;
+  var info=s?('<h2>'+s.n+'</h2><div class="row"><span class="pill">'+chem('AX'+shX+(shE?'E'+shE:''))+'</span><span class="pill">มุมพันธะ '+s.a+'</span></div><p>ตัวอย่าง: <b>'+chem(s.ex)+'</b></p><p class="note">บริเวณรอบอะตอมกลางรวม '+tot+' บริเวณ ('+shX+' พันธะ + '+shE+' คู่โดดเดี่ยว) ภาพเป็นภาพร่างสองมิติ จุดสีส้มคือคู่โดดเดี่ยว</p>'):
+    ('<h2>ไม่พบรูปร่างนี้ในชีท</h2><p class="note">'+(tot>6?'อะตอมล้อมรอบและคู่โดดเดี่ยวรวมกันเกิน 6 บริเวณ':'การรวมกันนี้ไม่ค่อยพบในระดับนี้')+' ลองปรับตัวเลขใหม่</p>');
+  var step=function(lbl,id,v,min,max){return '<div class="row" style="justify-content:space-between"><span style="font-weight:600">'+lbl+'</span><div class="stepper"><button data-a="shs" data-w="'+id+'" data-d="-1" aria-label="ลด">−</button><output>'+v+'</output><button data-a="shs" data-w="'+id+'" data-d="1" aria-label="เพิ่ม">+</button></div></div>'};
+  M.innerHTML='<h2>รูปร่างโมเลกุล</h2><p class="lead">ปรับจำนวนอะตอมล้อมรอบ (X) และคู่โดดเดี่ยวของอะตอมกลาง (E) แล้วดูรูปร่างตามทฤษฎี VSEPR</p>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:14px">'+step('อะตอมล้อมรอบ (X)','x',shX)+step('คู่โดดเดี่ยว (E)','e',shE)+'</div>'+
+    '<div class="card shape-grid"><div>'+(s?shapeSvg(s):'')+'</div><div style="display:flex;flex-direction:column;gap:12px">'+info+'</div></div>';
+}
+A.shs=function(t){
+  var d=+t.dataset.d;
+  if(t.dataset.w==='x')shX=Math.max(2,Math.min(6,shX+d));else shE=Math.max(0,Math.min(3,shE+d));
+  drawShapes();
+};
+
+/* ---------- energy calculator ---------- */
+var EN={b:{},f:{},div:1,cust:258};
+ROUTES.energy=function(){drawEnergy()};
+function drawEnergy(){
+  var pre=Object.keys(PRE).map(function(k){return '<button class="chip" data-a="epre" data-k="'+k+'">'+chem(PRE[k].t)+'</button>'}).join('')+'<button class="chip" data-a="epre" data-k="clear">ล้างทั้งหมด</button>';
+  var rows=BONDS.map(function(x){
+    var en=x.custom?'<input class="numin" id="ecust" type="number" inputmode="decimal" value="'+EN.cust+'" aria-label="พลังงานพันธะอื่น">':'<span>'+x.e+'</span>';
+    var st=function(side,id){return '<div class="stepper"><button data-a="est" data-s="'+side+'" data-id="'+id+'" data-d="-1" aria-label="ลด">−</button><output id="'+side+'-'+id+'">0</output><button data-a="est" data-s="'+side+'" data-id="'+id+'" data-d="1" aria-label="เพิ่ม">+</button></div>'};
+    return '<tr><td><b>'+chem(x.n)+'</b></td><td class="num">'+en+'</td><td class="num">'+st('b',x.id)+'</td><td class="num">'+st('f',x.id)+'</td></tr>'}).join('');
+  M.innerHTML='<h2>เครื่องคิดพลังงานพันธะ</h2><p class="lead">เลือกจำนวนโมลของพันธะที่ถูกสลาย (สารตั้งต้น) และพันธะที่ถูกสร้าง (ผลิตภัณฑ์) แล้วดู ΔH ใช้สูตร ΔH = Σ สลาย − Σ สร้าง</p>'+
+    '<div class="card" style="display:flex;flex-direction:column;gap:12px"><span class="label">ตัวอย่างสมการ</span><div class="row">'+pre+'</div><p class="note" id="enote">เลือกตัวอย่างด้านบน หรือกดปุ่ม + − เองได้เลย</p></div>'+
+    '<div class="card res" id="eres"></div>'+
+    '<div class="card tbl"><table><thead><tr><th>พันธะ</th><th class="num">kJ/mol</th><th class="num">สลายพันธะ</th><th class="num">สร้างพันธะ</th></tr></thead><tbody>'+rows+'</tbody></table></div>'+
+    '<p class="note">ค่า C–H 414, O=O 498, C=O 804, O–H 463, H–F 567, H–Cl 431, Cl–Cl 242 มาจากชีท ส่วนค่าอื่นเป็นค่าเฉลี่ยจากตารางมาตรฐาน ถ้าครูให้ค่าต่างจากนี้ให้ใช้ค่าของครู</p>';
+  eUpdate();
+}
+function eUpdate(){
+  if(!$('#eres'))return;
+  var b=0,f=0;
+  BONDS.forEach(function(x){
+    var en=x.custom?EN.cust:x.e,nb=EN.b[x.id]||0,nf=EN.f[x.id]||0;
+    b+=nb*en;f+=nf*en;
+    var ob=$('#b-'+x.id),of=$('#f-'+x.id);if(ob)ob.textContent=nb;if(of)of.textContent=nf;
+  });
+  var d=b-f,dv=EN.div||1,mx=Math.max(b,f,1);
+  var cls=d<0?'neg':(d>0?'pos':'');
+  var msg=d<0?'ΔH เป็นลบ: ปฏิกิริยาคายพลังงาน':(d>0?'ΔH เป็นบวก: ปฏิกิริยาดูดพลังงาน':'ยังไม่มีพันธะที่เลือก');
+  $('#eres').innerHTML=
+    '<div class="line"><span>สลายพันธะ (ดูดพลังงาน)</span><div class="meter" style="--w:'+(b/mx*100)+'%"><i></i></div><span>+'+fmt(b)+'</span></div>'+
+    '<div class="line"><span>สร้างพันธะ (คายพลังงาน)</span><div class="meter" style="--w:'+(f/mx*100)+'%"><i></i></div><span>−'+fmt(f)+'</span></div>'+
+    '<div class="delta '+cls+'">ΔH = '+fmt(b)+' − '+fmt(f)+' = '+(d>0?'+':'')+fmt(d)+' kJ</div><p>'+msg+'</p>'+
+    '<div class="row"><label for="ediv">หารด้วยจำนวนโมลของสาร</label><input class="numin" id="ediv" type="number" inputmode="decimal" min="1" step="any" value="'+dv+'"><span><b>'+(d/dv>0?'+':'')+fmt(Math.round(d/dv*10)/10)+' kJ/mol</b></span></div>';
+}
+A.est=function(t){
+  var s=t.dataset.s,id=t.dataset.id,d=+t.dataset.d,o=EN[s];
+  o[id]=Math.max(0,Math.min(30,(o[id]||0)+d));eUpdate();
+};
+A.epre=function(t){
+  var k=t.dataset.k;
+  if(k==='clear'){EN.b={};EN.f={};EN.div=1;$('#enote').textContent='ล้างแล้ว เริ่มเลือกพันธะใหม่ได้เลย';eUpdate();return}
+  var p=PRE[k];EN.b=Object.assign({},p.b);EN.f=Object.assign({},p.f);EN.div=p.div;if(p.cust)EN.cust=p.cust;
+  var ci=$('#ecust');if(ci)ci.value=EN.cust;
+  $('#enote').innerHTML=chem(p.note);eUpdate();
+};
+
+/* ---------- notes ---------- */
+ROUTES.notes=function(){
+  var shapeRows=Object.keys(SH).map(function(k){var p=k.split(','),s=SH[k];return '<tr><td>'+chem('AX'+p[0]+(+p[1]?'E'+p[1]:''))+'</td><td>'+s.n+'</td><td class="num">'+s.a+'</td><td>'+chem(s.ex)+'</td></tr>'}).join('');
+  M.innerHTML='<h2>สรุปเนื้อหา</h2>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h3>เปรียบเทียบสารตามชนิดพันธะ</h3><div class="tbl"><table><thead><tr><th></th><th>ไอออนิก</th><th>โคเวเลนต์โมเลกุลเล็ก</th><th>โคเวเลนต์ตาข่าย</th><th>โลหะ</th></tr></thead><tbody>'+
+  '<tr><td><b>ตัวอย่าง</b></td><td>NaCl, KCl</td><td>'+chem('CO2, H2O, Cl2')+'</td><td>เพชร, แกรไฟต์, '+chem('SiO2')+'</td><td>K, Mg, Pb</td></tr>'+
+  '<tr><td><b>จุดหลอมเหลว</b></td><td>สูง</td><td>ต่ำ</td><td>สูงมาก</td><td>ส่วนใหญ่สูง</td></tr>'+
+  '<tr><td><b>นำไฟฟ้า (ของแข็ง)</b></td><td>ไม่นำ</td><td>ไม่นำ</td><td>ไม่นำ (แกรไฟต์นำ)</td><td>นำ</td></tr>'+
+  '<tr><td><b>นำไฟฟ้า (หลอมเหลว)</b></td><td>นำ</td><td>ไม่นำ</td><td>ไม่นำ</td><td>นำ</td></tr>'+
+  '<tr><td><b>ละลายน้ำ</b></td><td>ละลาย</td><td>ละลายถ้ามีขั้ว</td><td>ไม่ละลาย</td><td>ไม่ละลาย</td></tr></tbody></table></div></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>พันธะเดี่ยว คู่ สาม</h3><p><b>ความยาวพันธะ:</b> เดี่ยว &gt; คู่ &gt; สาม</p><p><b>พลังงานพันธะ:</b> สาม &gt; คู่ &gt; เดี่ยว</p><p><b>ΔH ปฏิกิริยา</b> = Σ พลังงานสลายพันธะสารตั้งต้น − Σ พลังงานสร้างพันธะผลิตภัณฑ์ (ลบ = คาย, บวก = ดูด)</p></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:12px"><h3>รูปร่างโมเลกุล (VSEPR)</h3><div class="tbl"><table><thead><tr><th>สูตรทั่วไป</th><th>รูปร่าง</th><th class="num">มุมพันธะ</th><th>ตัวอย่าง</th></tr></thead><tbody>'+shapeRows+'</tbody></table></div></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>แรงยึดเหนี่ยวระหว่างโมเลกุล</h3>'+
+  '<p><b>พันธะไฮโดรเจน</b> (H กับ F, O, N) แข็งแรงกว่า <b>แรงระหว่างขั้ว</b> และแรงลอนดอน</p><p><b>แรงลอนดอน</b> เพิ่มตามขนาดโมเลกุล เช่น จุดเดือด Cl<sub>2</sub> &lt; Br<sub>2</sub> &lt; I<sub>2</sub></p><p>แรงยึดเหนี่ยวมาก → จุดเดือดและจุดหลอมเหลวสูง</p><p>โมเลกุลมีขั้วละลายน้ำดี โมเลกุลไม่มีขั้วไม่ละลายน้ำ</p></div>'+
+  '<div class="card" style="display:flex;flex-direction:column;gap:10px"><h3>เช็กลิสต์ตอนวาดโครงสร้างลิวอิส</h3><p>1. นับเวเลนซ์ e⁻ รวมของทุกอะตอม (บวกหรือลบตามประจุไอออน)</p><p>2. วางอะตอมกลาง (มักเป็นอะตอมที่มี EN ต่ำกว่า ยกเว้น H) และเชื่อมด้วยพันธะเดี่ยว</p><p>3. เติมคู่โดดเดี่ยวให้อะตอมรอบนอกครบ 8 (H ครบ 2)</p><p>4. ถ้า e⁻ ไม่พอให้อะตอมกลางครบออกเตต ให้ย้ายคู่โดดเดี่ยวเป็นพันธะคู่หรือพันธะสาม</p><p>5. นับบริเวณรอบอะตอมกลาง แล้วอ่านรูปร่างจาก AXmEn</p></div>';
+};
+
+render();
+})();
+</script>
